@@ -166,6 +166,37 @@ def test_login_rotates_session_logout_clears_and_csrf_is_enforced():
 
 
 @pytest.mark.django_db
+def test_vite_proxy_origin_passes_csrf_with_dev_trusted_origins(settings):
+    import config.settings.dev as dev_settings
+
+    settings.ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+    settings.CSRF_TRUSTED_ORIGINS = dev_settings.CSRF_TRUSTED_ORIGINS
+
+    c = Client(enforce_csrf_checks=True)
+    csrf_resp = c.get("/api/csrf", HTTP_HOST="127.0.0.1:8000")
+    assert csrf_resp.status_code == 200
+    tok = csrf_resp.cookies["csrftoken"].value
+
+    r = _post_json(
+        c,
+        "/api/auth/signup",
+        {
+            "email": "vite@proxy.in",
+            "password": VALID_PW,
+            "business_name": "Vite Proxy Works",
+            "enterprise_type": "small",
+        },
+        headers={
+            "Host": "127.0.0.1:8000",
+            "Origin": "http://localhost:5173",
+            "Referer": "http://localhost:5173/signup",
+            "X-CSRFToken": tok,
+        },
+    )
+    assert r.status_code == 201
+
+
+@pytest.mark.django_db
 def test_lockout_after_five_wrong_passwords_and_recovery_after_expiry():
     c = Client()
     r = _post_json(

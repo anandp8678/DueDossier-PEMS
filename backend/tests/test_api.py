@@ -39,6 +39,8 @@ def test_unknown_api_path_is_standard_json_error():
 
 def test_csrf_cookie_set():
     r = Client().get("/api/csrf")
+    assert r.status_code == 200
+    assert r.json() == {"status": "ok"}
     assert "csrftoken" in r.cookies
 
 

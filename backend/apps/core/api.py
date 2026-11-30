@@ -1,6 +1,6 @@
 from django.db import connection
 from django.http import HttpRequest, JsonResponse
-from django.views.decorators.csrf import ensure_csrf_cookie
+from django.middleware.csrf import get_token
 from ninja import Router, Schema, Status
 
 router = Router(tags=["system"])
@@ -26,8 +26,8 @@ def ready(request: HttpRequest) -> Status[HealthOut]:
 
 
 @router.get("/csrf", response=HealthOut, summary="Set the CSRF cookie for the SPA")
-@ensure_csrf_cookie
 def csrf(request: HttpRequest) -> dict[str, str]:
+    get_token(request)
     return {"status": "ok"}
 
 

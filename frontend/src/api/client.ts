@@ -17,7 +17,10 @@ function csrfToken(): string {
 }
 
 export async function ensureCsrf(): Promise<void> {
-  if (!csrfToken()) await fetch("/api/csrf", { credentials: "same-origin" });
+  if (!csrfToken()) {
+    const res = await fetch("/api/csrf", { credentials: "same-origin" });
+    if (!res.ok) throw new Error("Unable to initialize CSRF protection");
+  }
 }
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
