@@ -13,6 +13,41 @@ def test_health_and_ready():
     assert c.get("/api/ready").json() == {"status": "ready"}
 
 
+def test_ready_returns_503_when_migrations_pending(monkeypatch):
+    class DummyCursor:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def execute(self, sql):
+            return None
+
+    class DummyExecutor:
+        class _Loader:
+            class _Graph:
+                @staticmethod
+                def leaf_nodes():
+                    return []
+
+            graph = _Graph()
+
+        loader = _Loader()
+
+        def __init__(self, conn):
+            pass
+
+        def migration_plan(self, targets):
+            return [("accounts", "0001_initial")]
+
+    monkeypatch.setattr("apps.core.api.connection.cursor", lambda: DummyCursor())
+    monkeypatch.setattr("apps.core.api.MigrationExecutor", DummyExecutor)
+    r = Client().get("/api/ready")
+    assert r.status_code == 503
+    assert r.json() == {"status": "migrations_pending"}
+
+
 def test_request_id_generated_and_echoed():
     c = Client()
     r = c.get("/api/health")

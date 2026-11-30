@@ -59,7 +59,7 @@ def signup_business_and_owner(
     clean_email = normalize_email(email)
     _validate_signup_password(password, clean_email)
 
-    req_id = getattr(request, "request_id", "")
+    req_id = getattr(request, "request_id", None) or ""
     ip_addr = get_client_ip(request)
 
     with transaction.atomic():
@@ -151,7 +151,7 @@ def authenticate_with_lockout(
     max_attempts: int = getattr(settings, "AUTH_MAX_FAILED_ATTEMPTS", 5)
     window = timedelta(minutes=getattr(settings, "AUTH_FAILURE_WINDOW_MINUTES", 15))
     lock_duration = timedelta(minutes=getattr(settings, "AUTH_LOCKOUT_MINUTES", 15))
-    req_id = getattr(request, "request_id", "")
+    req_id = getattr(request, "request_id", None) or ""
     ip_addr = get_client_ip(request)
 
     lock_error: AccountLocked | None = None
@@ -276,7 +276,7 @@ def logout_user(request: HttpRequest, actor: ActorContext) -> None:
         target_type="user",
         target_id=actor.user_id,
         summary=f"Signed out ({actor.actor_email})",
-        request_id=getattr(request, "request_id", ""),
+        request_id=getattr(request, "request_id", None) or "",
         ip_address=get_client_ip(request),
     )
     logout(request)

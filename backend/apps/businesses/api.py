@@ -52,7 +52,7 @@ def patch_business(request: HttpRequest, payload: BusinessUpdateIn) -> BusinessO
         enterprise_type=payload.enterprise_type,
         gstin=payload.gstin,
         udyam_number=payload.udyam_number,
-        request_id=getattr(request, "request_id", ""),
+        request_id=getattr(request, "request_id", None) or "",
         ip_address=get_client_ip(request),
     )
     return _to_business_out(biz)

@@ -70,7 +70,8 @@ class AuditEvent(UUIDModel):
         ]
 
     def __str__(self) -> str:
-        return f"{self.action} ({self.recorded_at.isoformat()})"
+        ts = self.recorded_at.isoformat() if self.recorded_at else "unsaved"
+        return f"{self.action} ({ts})"
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         if not self._state.adding:

@@ -1,8 +1,12 @@
+import logging
+
 from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
 from django.http import HttpRequest, JsonResponse
 from django.middleware.csrf import get_token
 from ninja import Router, Schema, Status
 
+log = logging.getLogger("apps.core.api")
 router = Router(tags=["system"])
 
 
@@ -20,8 +24,14 @@ def ready(request: HttpRequest) -> Status[HealthOut]:
     try:
         with connection.cursor() as cur:
             cur.execute("SELECT 1")
+        executor = MigrationExecutor(connection)
+        plan = executor.migration_plan(executor.loader.graph.leaf_nodes())
     except Exception:
+        log.exception("Database readiness check failed")
         return Status(503, HealthOut(status="database_unavailable"))
+    if plan:
+        log.error("Database has %d unapplied migration(s); run manage.py migrate", len(plan))
+        return Status(503, HealthOut(status="migrations_pending"))
     return Status(200, HealthOut(status="ready"))
 
 
@@ -32,7 +42,7 @@ def csrf(request: HttpRequest) -> dict[str, str]:
 
 
 def not_found_json(request: HttpRequest) -> JsonResponse:
-    rid = getattr(request, "request_id", "-")
+    rid = getattr(request, "request_id", None) or "-"
     return JsonResponse(
         {"error": {"code": "not_found", "message": "Not found", "details": {}, "request_id": rid}},
         status=404,
