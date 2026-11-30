@@ -1,6 +1,12 @@
-import { expect, it } from "vitest";
-import { formatDateIn } from "./dates";
+import { describe, expect, it } from "vitest";
+import { formatDateIn, formatDateTimeIn } from "./dates";
 
-it("formats in IST (UTC evening rolls to next IST day)", () => {
-  expect(formatDateIn("2026-03-31T20:00:00Z")).toBe("01-04-2026");
+describe("formatDateIn", () => {
+  it("converts UTC to Asia/Kolkata DD-MM-YYYY", () => {
+    expect(formatDateIn("2026-03-31T20:00:00Z")).toBe("01-04-2026");
+  });
+
+  it("formats UTC timestamp to Asia/Kolkata DD-MM-YYYY, HH:mm IST", () => {
+    expect(formatDateTimeIn("2026-03-31T20:15:00Z")).toBe("01-04-2026, 01:45 IST");
+  });
 });
