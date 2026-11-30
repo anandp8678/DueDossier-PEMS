@@ -18,6 +18,7 @@ INSTALLED_APPS = [
     "ninja",
     "apps.core",
     "apps.businesses",
+    "apps.accounts",
 ]
 
 MIDDLEWARE = [
@@ -47,6 +48,11 @@ DATABASES = {
     }
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+AUTH_USER_MODEL = "accounts.User"
+AUTH_MAX_FAILED_ATTEMPTS = 5
+AUTH_FAILURE_WINDOW_MINUTES = 15
+AUTH_LOCKOUT_MINUTES = 15
 
 AUTH_PASSWORD_VALIDATORS = [
     {
