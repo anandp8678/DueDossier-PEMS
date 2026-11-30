@@ -4,18 +4,22 @@ Payment and Evidence Management System — a privacy-conscious delayed-payment r
 workspace for Indian micro and small businesses. **Not** an accounting system, legal service or
 collections agency.
 
-This repository is the **Stage 1 coding foundation**: skeleton, tooling and the pure money/date core.
-No business features yet (those begin in Stage 2).
+Now includes the **multi-tenant business & authentication foundation**: micro/small business records,
+owner signup/login/logout with temporary lockout, strict per-business isolation, immutable action
+diary (ORM + PostgreSQL trigger), and the Business Profile screen. Payment tracking builds on top of
+this base next.
 
 ## Layout
 | Path | What |
 |---|---|
-| `backend/` | Django 5.2 + Django Ninja API; `apps/core` = money, dates, errors, logging, health |
+| `backend/` | Django 5.2 + Django Ninja API (`apps/core`, `apps/businesses`, `apps/accounts`) |
 | `frontend/` | React + TypeScript + Vite + Tailwind SPA (built, then served by Django) |
 | `deploy/` | Caddyfile (TLS reverse proxy) |
 | `docs/` | OpenAPI export, ADRs |
 
 ## Run locally (without Docker)
+`config.settings.dev` loads `.env` from the repository root automatically if present (copy `.env.example` to `.env`), or reads exported shell variables:
+
 ```bash
 # database (any PostgreSQL 16+; 18 is the target)
 export POSTGRES_PASSWORD=dev DJANGO_SECRET_KEY=dev-only
