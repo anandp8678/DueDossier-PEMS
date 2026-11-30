@@ -1,0 +1,67 @@
+[project]
+name = "duedossier-pems"
+version = "0.1.0"
+description = "DueDossier-PEMS backend (Stage 1 foundation)"
+requires-python = ">=3.12"
+dependencies = [
+  "django>=5.2,<5.3",
+  "django-ninja>=1.4,<2",
+  "psycopg[binary]>=3.2",
+  "whitenoise>=6.7",
+  "gunicorn>=23",
+  "argon2-cffi>=23.1",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8", "pytest-django>=4.9", "hypothesis>=6.100",
+  "ruff>=0.6", "mypy>=1.11", "django-stubs>=5.1",
+  "import-linter>=2.1", "pip-audit>=2.7",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ", "S", "SIM"]
+ignore = ["S101"]
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["mypy_django_plugin.main"]
+exclude = ["tests/"]
+[tool.django-stubs]
+django_settings_module = "config.settings.test"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["unit: pure python, no DB", "integration: needs DB"]
+
+[tool.importlinter]
+root_packages = ["apps"]
+include_external_packages = true
+[[tool.importlinter.contracts]]
+name = "Layered modules (core is the lowest layer)"
+type = "layers"
+layers = [
+  "(apps.reporting) | (apps.insights) | (apps.notifications)",
+  "(apps.cases)",
+  "(apps.commitments)",
+  "(apps.commerce) | (apps.receivables) | (apps.communications) | (apps.evidence)",
+  "(apps.accounts) | (apps.businesses) | (apps.parties)",
+  "apps.core",
+]
+ignore_imports = []
+[[tool.importlinter.contracts]]
+name = "Pure domain code never imports Django"
+type = "forbidden"
+source_modules = ["apps.core.domain"]
+forbidden_modules = ["django", "ninja"]
+
+[tool.uv]
+package = false

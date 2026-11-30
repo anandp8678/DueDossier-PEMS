@@ -1,0 +1,43 @@
+# Stage-1 stack: web, scheduler, db, caddy. No Redis/Celery by design.
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-duedossier}
+      POSTGRES_USER: ${POSTGRES_USER:-duedossier}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+  web: &app
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment: { POSTGRES_HOST: db }
+    depends_on: { db: { condition: service_healthy } }
+    volumes: [private:/data/private]
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             exec gunicorn config.wsgi -b 0.0.0.0:8000 --workers 3 --access-logfile -"
+
+  scheduler:
+    <<: *app
+    depends_on: { web: { condition: service_started } }
+    healthcheck: { disable: true }
+    command: python manage.py run_scheduler
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { SITE_ADDRESS: "${SITE_ADDRESS:-localhost}" }
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [web]
+
+volumes: { pgdata: {}, private: {}, caddy_data: {} }

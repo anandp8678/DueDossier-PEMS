@@ -1,0 +1,12 @@
+.env
+__pycache__/
+.venv/
+node_modules/
+dist/
+*.tsbuildinfo
+backend/var/
+backend/staticfiles/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/

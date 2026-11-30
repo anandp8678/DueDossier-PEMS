@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #1f4e5f;
+  --color-brand-fg: #ffffff;
+  --color-surface: #f7f8f9;
+  --color-ink: #17212b;
+  --color-muted: #5b6770;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari",
+    "Noto Sans Malayalam", sans-serif;
+}
+
+body { @apply bg-surface text-ink font-sans antialiased; }

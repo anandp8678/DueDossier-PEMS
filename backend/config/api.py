@@ -1,0 +1,53 @@
+import logging
+
+from django.http import HttpRequest, HttpResponse
+from ninja import NinjaAPI
+from ninja.errors import AuthenticationError, HttpError, ValidationError
+
+from apps.core.api import router as core_router
+from apps.core.domain.errors import DomainError
+
+log = logging.getLogger("api")
+
+api = NinjaAPI(title="DueDossier-PEMS API", version="0.1.0", urls_namespace="api")
+api.add_router("", core_router)
+
+
+def _err(
+    request: HttpRequest, status: int, code: str, message: str, details: object = None
+) -> HttpResponse:
+    body = {
+        "error": {
+            "code": code,
+            "message": message,
+            "details": details or {},
+            "request_id": getattr(request, "request_id", "-"),
+        }
+    }
+    return api.create_response(request, body, status=status)
+
+
+@api.exception_handler(DomainError)
+def domain_error(request: HttpRequest, exc: DomainError) -> HttpResponse:
+    return _err(request, exc.status, exc.code, exc.message, exc.details)
+
+
+@api.exception_handler(ValidationError)
+def validation_error(request: HttpRequest, exc: ValidationError) -> HttpResponse:
+    return _err(request, 422, "validation_failed", "Invalid request", {"errors": exc.errors})
+
+
+@api.exception_handler(AuthenticationError)
+def auth_error(request: HttpRequest, exc: AuthenticationError) -> HttpResponse:
+    return _err(request, 401, "unauthenticated", "Authentication required")
+
+
+@api.exception_handler(HttpError)
+def http_error(request: HttpRequest, exc: HttpError) -> HttpResponse:
+    return _err(request, exc.status_code, "http_error", str(exc))
+
+
+@api.exception_handler(Exception)
+def unhandled(request: HttpRequest, exc: Exception) -> HttpResponse:
+    log.exception("unhandled error")
+    return _err(request, 500, "internal_error", "Something went wrong")
