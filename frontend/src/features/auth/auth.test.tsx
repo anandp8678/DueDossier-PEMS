@@ -19,7 +19,7 @@ function jsonResp(data: unknown, status = 200) {
 
 describe("Auth pages", () => {
   it("validates password confirmation and submits signup payload", async () => {
-    document.cookie = "csrftoken=csrf-abc";
+    document.cookie = "csrftoken=AbCdEfGhIjKlMnOpQrStUvWxYz123456";
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
       jsonResp(
         {
@@ -99,7 +99,7 @@ describe("Auth pages", () => {
   });
 
   it("displays lockout countdown and disables submit on 429 account_locked", async () => {
-    document.cookie = "csrftoken=csrf-abc";
+    document.cookie = "csrftoken=AbCdEfGhIjKlMnOpQrStUvWxYz123456";
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       jsonResp(
         {

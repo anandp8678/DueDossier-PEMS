@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from django.conf import settings
@@ -14,10 +15,18 @@ from apps.accounts.models import User
 from apps.core.context import ActorContext
 from apps.core.domain.errors import PermissionDenied
 
+log = logging.getLogger("apps.accounts.auth")
+
 
 def require_csrf(request: HttpRequest) -> None:
     """Enforce Django CSRF validation on public state-changing API endpoints."""
     if check_csrf(request) is not None:
+        log.warning(
+            "CSRF rejected: path=%s host=%s origin=%s",
+            request.path,
+            request.META.get("HTTP_HOST", "-"),
+            request.META.get("HTTP_ORIGIN", "-"),
+        )
         raise PermissionDenied("CSRF check failed")
 
 

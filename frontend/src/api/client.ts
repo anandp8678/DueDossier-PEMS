@@ -11,22 +11,25 @@ export class ApiError extends Error {
   }
 }
 
+const VALID_CSRF_RE = /^(?:[A-Za-z0-9]{32}|[A-Za-z0-9]{64})$/;
+
 function csrfToken(): string {
   const m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
   return m ? decodeURIComponent(m[1]) : "";
 }
 
-export async function ensureCsrf(): Promise<void> {
-  if (!csrfToken()) {
+export async function ensureCsrf(force = false): Promise<void> {
+  if (force || !VALID_CSRF_RE.test(csrfToken())) {
     const res = await fetch("/api/csrf", { credentials: "same-origin" });
     if (!res.ok) throw new Error("Unable to initialize CSRF protection");
   }
 }
 
-export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function requestApi<T>(path: string, init: RequestInit, retried: boolean): Promise<T> {
   const method = (init.method ?? "GET").toUpperCase();
+  const isUnsafe = method !== "GET" && method !== "HEAD";
   const headers = new Headers(init.headers);
-  if (method !== "GET" && method !== "HEAD") {
+  if (isUnsafe) {
     await ensureCsrf();
     const token = csrfToken();
     if (token) headers.set("X-CSRFToken", token);
@@ -40,10 +43,24 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     } catch {
       body = { code: "unknown", message: res.statusText, details: {}, request_id: "-" };
     }
+    if (
+      !retried &&
+      isUnsafe &&
+      res.status === 403 &&
+      body.code === "permission_denied" &&
+      body.message.toLowerCase().includes("csrf")
+    ) {
+      await ensureCsrf(true);
+      return requestApi<T>(path, init, true);
+    }
     throw new ApiError(res.status, body);
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
+}
+
+export function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  return requestApi<T>(path, init, false);
 }
 
 export function extractFieldErrors(error: unknown): Record<string, string> {

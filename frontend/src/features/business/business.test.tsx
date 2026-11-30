@@ -18,7 +18,7 @@ function jsonResp(data: unknown, status = 200) {
 
 describe("BusinessProfilePage", () => {
   it("edits business details and renders read-only action diary diffs", async () => {
-    document.cookie = "csrftoken=csrf-xyz";
+    document.cookie = "csrftoken=AbCdEfGhIjKlMnOpQrStUvWxYz123456";
     let biz = {
       id: "22222222-2222-2222-2222-222222222222",
       name: "Kaveri Components",
@@ -103,7 +103,7 @@ describe("BusinessProfilePage", () => {
   });
 
   it("shows server field errors when GSTIN is invalid or duplicate", async () => {
-    document.cookie = "csrftoken=csrf-xyz";
+    document.cookie = "csrftoken=AbCdEfGhIjKlMnOpQrStUvWxYz123456";
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
       const url = typeof input === "string" ? input : input instanceof Request ? input.url : "";
       if (url.endsWith("/api/business") && (!init?.method || init.method === "GET")) {

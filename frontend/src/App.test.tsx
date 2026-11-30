@@ -83,7 +83,7 @@ describe("App routing and session lifecycle", () => {
   });
 
   it("logs out authenticated owner, clears cache, and navigates to /login", async () => {
-    document.cookie = "csrftoken=testtoken";
+    document.cookie = "csrftoken=AbCdEfGhIjKlMnOpQrStUvWxYz123456";
     const qc = new QueryClient();
     const clearSpy = vi.spyOn(qc, "clear");
 

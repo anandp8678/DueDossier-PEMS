@@ -171,6 +171,8 @@ def test_vite_proxy_origin_passes_csrf_with_dev_trusted_origins(settings):
 
     settings.ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
     settings.CSRF_TRUSTED_ORIGINS = dev_settings.CSRF_TRUSTED_ORIGINS
+    assert "http://localhost:5173" in settings.CSRF_TRUSTED_ORIGINS
+    assert "http://localhost:8000" in settings.CSRF_TRUSTED_ORIGINS
 
     c = Client(enforce_csrf_checks=True)
     csrf_resp = c.get("/api/csrf", HTTP_HOST="127.0.0.1:8000")
@@ -194,6 +196,33 @@ def test_vite_proxy_origin_passes_csrf_with_dev_trusted_origins(settings):
         },
     )
     assert r.status_code == 201
+
+    # Browser does not call /api/csrf again after signup/logout if csrftoken cookie exists
+    tok_after_signup = c.cookies["csrftoken"].value
+    out = c.post(
+        "/api/auth/logout",
+        headers={
+            "Host": "127.0.0.1:8000",
+            "Origin": "http://localhost:5173",
+            "Referer": "http://localhost:5173/business",
+            "X-CSRFToken": tok_after_signup,
+        },
+    )
+    assert out.status_code == 200
+
+    tok_after_logout = c.cookies["csrftoken"].value
+    relogin = _post_json(
+        c,
+        "/api/auth/login",
+        {"email": "vite@proxy.in", "password": VALID_PW},
+        headers={
+            "Host": "127.0.0.1:8000",
+            "Origin": "http://localhost:5173",
+            "Referer": "http://localhost:5173/login",
+            "X-CSRFToken": tok_after_logout,
+        },
+    )
+    assert relogin.status_code == 200
 
 
 @pytest.mark.django_db
@@ -272,3 +301,5 @@ def test_argon2_password_hashing_used_in_production_config(settings):
     c.post("/api/auth/logout")
     login_r = _post_json(c, "/api/auth/login", {"email": "argon@msme.in", "password": VALID_PW})
     assert login_r.status_code == 200
+    unknown_r = _post_json(c, "/api/auth/login", {"email": "missing@msme.in", "password": "x"})
+    assert unknown_r.status_code == 401
