@@ -5,6 +5,8 @@ from ninja import NinjaAPI
 from ninja.errors import AuthenticationError, HttpError, ValidationError
 
 from apps.accounts.api import router as auth_router
+from apps.accounts.auth import SessionAuth
+from apps.businesses.api import router as business_router
 from apps.core.api import router as core_router
 from apps.core.domain.errors import DomainError
 
@@ -13,6 +15,7 @@ log = logging.getLogger("api")
 api = NinjaAPI(title="DueDossier-PEMS API", version="0.1.0", urls_namespace="api")
 api.add_router("", core_router)
 api.add_router("/auth", auth_router)
+api.add_router("/business", business_router, auth=SessionAuth())
 
 
 def _err(
