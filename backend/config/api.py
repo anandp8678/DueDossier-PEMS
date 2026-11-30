@@ -1,5 +1,7 @@
 import logging
 
+from django.conf import settings
+from django.db import OperationalError, ProgrammingError
 from django.http import HttpRequest, HttpResponse
 from ninja import NinjaAPI
 from ninja.errors import AuthenticationError, HttpError, ValidationError
@@ -55,4 +57,12 @@ def http_error(request: HttpRequest, exc: HttpError) -> HttpResponse:
 @api.exception_handler(Exception)
 def unhandled(request: HttpRequest, exc: Exception) -> HttpResponse:
     log.exception("unhandled error")
-    return _err(request, 500, "internal_error", "Something went wrong")
+    details: dict[str, object] | None = None
+    if settings.DEBUG:
+        details = {"exception": type(exc).__name__}
+        msg = str(exc).lower()
+        if isinstance(exc, ProgrammingError) and "does not exist" in msg:
+            details["hint"] = "Database tables are missing; run `python manage.py migrate`."
+        elif isinstance(exc, OperationalError):
+            details["hint"] = "Cannot connect to PostgreSQL; check POSTGRES_* settings."
+    return _err(request, 500, "internal_error", "Something went wrong", details)
