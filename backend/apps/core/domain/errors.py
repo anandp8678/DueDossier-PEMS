@@ -29,3 +29,11 @@ class PermissionDenied(DomainError):
 
 class Conflict(DomainError):
     code, status = "conflict", 409
+
+
+class AuthenticationFailed(DomainError):
+    code, status = "invalid_credentials", 401
+
+
+class AccountLocked(DomainError):
+    code, status = "account_locked", 429
