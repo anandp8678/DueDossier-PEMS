@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useState } from "react";
-import { ApiError, extractFieldErrors } from "@/api/client";
+import { ApiError, extractFieldErrors, formatApiErrorMessage } from "@/api/client";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, SelectInput, TextInput } from "@/components/ui/input";
@@ -129,7 +129,7 @@ export function BusinessProfilePage() {
   const fieldErrors = extractFieldErrors(update.error);
   const generalError =
     update.error instanceof ApiError && Object.keys(fieldErrors).length === 0
-      ? update.error.body.message
+      ? formatApiErrorMessage(update.error)
       : update.isError && Object.keys(fieldErrors).length === 0
         ? "Could not save business changes."
         : null;

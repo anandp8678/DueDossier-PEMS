@@ -8,5 +8,6 @@ describe("formatDateIn", () => {
 
   it("formats UTC timestamp to Asia/Kolkata DD-MM-YYYY, HH:mm IST", () => {
     expect(formatDateTimeIn("2026-03-31T20:15:00Z")).toBe("01-04-2026, 01:45 IST");
+    expect(formatDateTimeIn("2026-03-31T18:45:00Z")).toBe("01-04-2026, 00:15 IST");
   });
 });

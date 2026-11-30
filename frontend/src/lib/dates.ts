@@ -23,7 +23,7 @@ export function formatDateTimeIn(iso: string): string {
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
-    hour12: false,
+    hourCycle: "h23",
   }).formatToParts(d);
   const get = (t: string) => parts.find((p) => p.type === t)!.value;
   return `${get("day")}-${get("month")}-${get("year")}, ${get("hour")}:${get("minute")} IST`;

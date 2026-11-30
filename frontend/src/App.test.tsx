@@ -59,6 +59,30 @@ describe("App routing and session lifecycle", () => {
     expect(await screen.findByText("Backend: ready")).toBeInTheDocument();
   });
 
+  it("shows migration guidance on /status when /api/ready returns 503 migrations_pending", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input instanceof Request ? input.url : "";
+      if (url.endsWith("/api/ready")) return jsonResp({ status: "migrations_pending" }, 503);
+      if (url.endsWith("/api/auth/me")) {
+        return jsonResp(
+          { error: { code: "unauthenticated", message: "Auth required", details: {}, request_id: "-" } },
+          401,
+        );
+      }
+      return jsonResp({}, 404);
+    });
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={["/status"]}>
+          <App />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("Backend: migrations_pending")).toBeInTheDocument();
+    expect(screen.getByText(/Database migrations are pending/)).toBeInTheDocument();
+  });
+
   it("redirects unauthenticated users to /login", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = typeof input === "string" ? input : input instanceof Request ? input.url : "";

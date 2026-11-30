@@ -1,6 +1,6 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ApiError, extractRetryAfterSeconds } from "@/api/client";
+import { ApiError, extractRetryAfterSeconds, formatApiErrorMessage } from "@/api/client";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, TextInput } from "@/components/ui/input";
@@ -55,7 +55,7 @@ export function LoginPage() {
     : isLocked
       ? `Too many wrong passwords. Please wait ${formatLockoutRemaining(lockSeconds)} before trying again.`
       : serverErr
-        ? serverErr.body.message
+        ? formatApiErrorMessage(serverErr)
         : login.isError
           ? "Unable to sign in right now. Please try again."
           : null;

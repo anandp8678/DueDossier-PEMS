@@ -135,4 +135,43 @@ describe("Auth pages", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Log in" })).toBeDisabled();
   });
+
+  it("shows hint and request reference on 500 internal_error", async () => {
+    document.cookie = "csrftoken=AbCdEfGhIjKlMnOpQrStUvWxYz123456";
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      jsonResp(
+        {
+          error: {
+            code: "internal_error",
+            message: "Something went wrong",
+            details: { hint: "Run database migrations (python manage.py migrate)." },
+            request_id: "abcdef1234567890",
+          },
+        },
+        500,
+      ),
+    );
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={["/login"]}>
+          <LoginPage />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    fireEvent.change(screen.getByLabelText(/Email address/), {
+      target: { value: "owner@alpha.in" },
+    });
+    fireEvent.change(screen.getByLabelText(/Password/), {
+      target: { value: "StrongPass#2026" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Log in" }));
+
+    expect(
+      await screen.findByText(
+        "Something went wrong: Run database migrations (python manage.py migrate). (Ref: abcdef123456)",
+      ),
+    ).toBeInTheDocument();
+  });
 });

@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ApiError, extractFieldErrors } from "@/api/client";
+import { ApiError, extractFieldErrors, formatApiErrorMessage } from "@/api/client";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, SelectInput, TextInput } from "@/components/ui/input";
@@ -49,7 +49,7 @@ export function SignupPage() {
   const fieldErrors = { ...serverFieldErrors, ...localErrors };
   const generalError =
     signup.error instanceof ApiError && Object.keys(serverFieldErrors).length === 0
-      ? signup.error.body.message
+      ? formatApiErrorMessage(signup.error)
       : signup.isError && Object.keys(fieldErrors).length === 0
         ? "Could not complete sign up. Please check your details."
         : null;

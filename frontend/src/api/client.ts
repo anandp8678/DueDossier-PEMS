@@ -97,3 +97,21 @@ export function extractRetryAfterSeconds(error: unknown): number | null {
   const sec = (details as { retry_after_seconds?: unknown }).retry_after_seconds;
   return typeof sec === "number" && Number.isFinite(sec) && sec > 0 ? Math.ceil(sec) : null;
 }
+
+export function formatApiErrorMessage(error: ApiError): string {
+  const details = error.body.details;
+  const hint =
+    details && typeof details === "object" && typeof (details as { hint?: unknown }).hint === "string"
+      ? (details as { hint: string }).hint
+      : null;
+  const ref =
+    error.body.request_id && error.body.request_id !== "-"
+      ? ` (Ref: ${error.body.request_id.slice(0, 12)})`
+      : "";
+  if (error.status >= 500) {
+    return hint
+      ? `${error.body.message}: ${hint}${ref}`
+      : `${error.body.message}. Check /status or backend logs.${ref}`;
+  }
+  return error.body.message;
+}
