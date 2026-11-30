@@ -6,13 +6,23 @@ import { App } from "./App";
 
 afterEach(() => vi.restoreAllMocks());
 
-it("shows backend status", async () => {
-  vi.spyOn(globalThis, "fetch").mockResolvedValue(
-    new Response(JSON.stringify({ status: "ready" }), { status: 200 }),
-  );
+it("shows backend status on /status", async () => {
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+    const url = typeof input === "string" ? input : input instanceof Request ? input.url : "";
+    if (url.endsWith("/api/ready")) {
+      return new Response(JSON.stringify({ status: "ready" }), { status: 200 });
+    }
+    if (url.endsWith("/api/auth/me")) {
+      return new Response(JSON.stringify({ error: { code: "unauthenticated", message: "Auth required", details: {}, request_id: "-" } }), { status: 401 });
+    }
+    return new Response("{}", { status: 404 });
+  });
+
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <MemoryRouter><App /></MemoryRouter>
+      <MemoryRouter initialEntries={["/status"]}>
+        <App />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
   expect(screen.getByText("DueDossier")).toBeInTheDocument();
