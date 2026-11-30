@@ -53,7 +53,8 @@ layers = [
   "(apps.cases)",
   "(apps.commitments)",
   "(apps.commerce) | (apps.receivables) | (apps.communications) | (apps.evidence)",
-  "(apps.accounts) | (apps.businesses) | (apps.parties)",
+  "(apps.accounts) | (apps.parties)",
+  "(apps.businesses)",
   "apps.core",
 ]
 ignore_imports = []

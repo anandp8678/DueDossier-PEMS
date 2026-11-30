@@ -17,6 +17,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "ninja",
     "apps.core",
+    "apps.businesses",
 ]
 
 MIDDLEWARE = [
