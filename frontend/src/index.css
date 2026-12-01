@@ -10,4 +10,6 @@
     "Noto Sans Malayalam", sans-serif;
 }
 
-body { @apply bg-surface text-ink font-sans antialiased; }
+body {
+  @apply bg-surface text-ink font-sans text-base leading-relaxed antialiased;
+}
