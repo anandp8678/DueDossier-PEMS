@@ -4,10 +4,7 @@ Payment and Evidence Management System — a privacy-conscious delayed-payment r
 workspace for Indian micro and small businesses. **Not** an accounting system, legal service or
 collections agency.
 
-Now includes the **multi-tenant business & authentication foundation**: micro/small business records,
-owner signup/login/logout with temporary lockout, strict per-business isolation, immutable action
-diary (ORM + PostgreSQL trigger), and the Business Profile screen. Payment tracking builds on top of
-this base next.
+Now includes the **multi-tenant business & authentication foundation** and **responsive App Shell (`/home` & `/settings`)**: micro/small business records, owner signup/login/logout with temporary lockout, strict per-business isolation, immutable action diary (ORM + PostgreSQL trigger), desktop sidebar + top search/add/profile bar collapsing to a mobile bottom bar, stage-aware Home views, and Business Profile + Settings. Payment tracking builds on top of this base next.
 
 ## Layout
 | Path | What |
@@ -18,7 +15,7 @@ this base next.
 | `docs/` | OpenAPI export, ADRs |
 
 ## Run locally (without Docker)
-`config.settings.dev` loads `.env` from the repository root automatically if present (copy `.env.example` to `.env`), or reads exported shell variables:
+Root `.env` is the single environment file used by both `config.settings.dev` and Docker Compose (`.env.local` is neither required nor loaded, and the frontend reads no `VITE_*` variables). `config.settings.dev` loads `<repo>/.env` automatically when present (copy `.env.example` to `.env`), falling back to exported shell variables; `config.settings.test` (`uv run pytest`) reads shell environment variables directly:
 
 ```bash
 # database (any PostgreSQL 16+; 18 is the target)
