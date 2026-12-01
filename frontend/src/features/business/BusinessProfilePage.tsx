@@ -264,6 +264,7 @@ export function BusinessProfilePage() {
       </section>
 
       <section
+        id="action-diary"
         aria-labelledby="action-diary-heading"
         className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs"
       >
