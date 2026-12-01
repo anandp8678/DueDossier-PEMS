@@ -48,7 +48,7 @@ describe("Auth pages", () => {
         <MemoryRouter initialEntries={["/signup"]}>
           <Routes>
             <Route path="/signup" element={<SignupPage />} />
-            <Route path="/business" element={<div>Business Workspace</div>} />
+            <Route path="/home" element={<div>Home Workspace</div>} />
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>,
@@ -85,7 +85,7 @@ describe("Auth pages", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /Create account/ }));
 
-    expect(await screen.findByText("Business Workspace")).toBeInTheDocument();
+    expect(await screen.findByText("Home Workspace")).toBeInTheDocument();
     await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(1));
     const [, init] = fetchSpy.mock.calls[0];
     expect(JSON.parse(String(init?.body))).toEqual({

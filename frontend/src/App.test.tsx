@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
@@ -25,6 +25,28 @@ const SAMPLE_SESSION = {
     recorded_at: "2026-11-30T07:00:00Z",
     updated_at: "2026-11-30T07:00:00Z",
   },
+};
+
+const SAMPLE_HOME = {
+  mode: "onboarding",
+  business: SAMPLE_SESSION.business,
+  capabilities: {
+    parties: false,
+    commerce: false,
+    receivables: false,
+    evidence: false,
+    cases: false,
+    reporting: false,
+  },
+  onboarding: {
+    has_business_details: true,
+    has_customers: false,
+    has_transactions: false,
+    customer_count: 0,
+    transaction_count: 0,
+  },
+  stage3: null,
+  dashboard: null,
 };
 
 function jsonResp(data: unknown, status = 200) {
@@ -97,7 +119,7 @@ describe("App routing and session lifecycle", () => {
 
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <MemoryRouter initialEntries={["/business"]}>
+        <MemoryRouter initialEntries={["/home"]}>
           <App />
         </MemoryRouter>
       </QueryClientProvider>,
@@ -106,7 +128,7 @@ describe("App routing and session lifecycle", () => {
     expect(await screen.findByText("Sign in to your business")).toBeInTheDocument();
   });
 
-  it("logs out authenticated owner, clears cache, and navigates to /login", async () => {
+  it("renders AppShell and HomePage after login, supports /business -> /settings, and logs out cleanly", async () => {
     document.cookie = "csrftoken=AbCdEfGhIjKlMnOpQrStUvWxYz123456";
     const qc = new QueryClient();
     const clearSpy = vi.spyOn(qc, "clear");
@@ -114,8 +136,9 @@ describe("App routing and session lifecycle", () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
       const url = typeof input === "string" ? input : input instanceof Request ? input.url : "";
       if (url.endsWith("/api/auth/me")) return jsonResp(SAMPLE_SESSION);
+      if (url.endsWith("/api/business/home")) return jsonResp(SAMPLE_HOME);
       if (url.endsWith("/api/business")) return jsonResp(SAMPLE_SESSION.business);
-      if (url.endsWith("/api/business/audit")) return jsonResp({ items: [], total: 0 });
+      if (url.includes("/api/business/audit")) return jsonResp({ items: [], total: 0 });
       if (url.endsWith("/api/auth/logout") && init?.method === "POST") {
         return jsonResp({ status: "ok" });
       }
@@ -130,11 +153,41 @@ describe("App routing and session lifecycle", () => {
       </QueryClientProvider>,
     );
 
-    expect(await screen.findByText("Business Profile")).toBeInTheDocument();
-    expect(screen.getByText("owner@kaveri.in")).toBeInTheDocument();
+    expect(await screen.findByText("Welcome, Kaveri Components")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Log out" }));
+    const sidebar = screen.getByLabelText("Primary sidebar");
+    fireEvent.click(within(sidebar).getByRole("link", { name: "Settings" }));
+    expect(await screen.findByRole("heading", { name: "Settings" })).toBeInTheDocument();
+    expect(await screen.findByDisplayValue("Kaveri Components")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
+    const profileMenu = screen.getByRole("menu", { name: "Account options" });
+    expect(within(profileMenu).getByText("owner@kaveri.in")).toBeInTheDocument();
+    fireEvent.click(within(profileMenu).getByRole("menuitem", { name: "Log out" }));
+
     expect(await screen.findByText("Sign in to your business")).toBeInTheDocument();
     await waitFor(() => expect(clearSpy).toHaveBeenCalled());
+  });
+
+  it("redirects legacy /business route into /settings inside AppShell", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input instanceof Request ? input.url : "";
+      if (url.endsWith("/api/auth/me")) return jsonResp(SAMPLE_SESSION);
+      if (url.endsWith("/api/business/home")) return jsonResp(SAMPLE_HOME);
+      if (url.endsWith("/api/business")) return jsonResp(SAMPLE_SESSION.business);
+      if (url.includes("/api/business/audit")) return jsonResp({ items: [], total: 0 });
+      return jsonResp({}, 404);
+    });
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={["/business"]}>
+          <App />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByRole("heading", { name: "Settings" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Primary sidebar")).toBeInTheDocument();
   });
 });

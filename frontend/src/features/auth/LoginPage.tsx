@@ -39,7 +39,7 @@ export function LoginPage() {
 
     try {
       await login.mutateAsync({ email: email.trim(), password });
-      navigate("/business", { replace: true });
+      navigate("/home", { replace: true });
     } catch (err) {
       const retryAfter = extractRetryAfterSeconds(err);
       if (err instanceof ApiError && err.body.code === "account_locked" && retryAfter) {

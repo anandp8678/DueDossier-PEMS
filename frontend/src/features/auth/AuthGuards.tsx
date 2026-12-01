@@ -33,7 +33,7 @@ export function RedirectIfAuthenticated({ children }: { children: ReactNode }) {
     return <p className="text-sm text-muted">Checking session…</p>;
   }
   if (auth.data) {
-    return <Navigate to="/business" replace />;
+    return <Navigate to="/home" replace />;
   }
   return <>{children}</>;
 }

@@ -39,7 +39,7 @@ export function SignupPage() {
         gstin: gstin.trim(),
         udyam_number: udyamNumber.trim(),
       });
-      navigate("/business", { replace: true });
+      navigate("/home", { replace: true });
     } catch {
       // Handled by mutation state
     }
