@@ -4,12 +4,12 @@ Payment and Evidence Management System — a privacy-conscious delayed-payment r
 workspace for Indian micro and small businesses. **Not** an accounting system, legal service or
 collections agency.
 
-Now includes the **multi-tenant business & authentication foundation** and **responsive App Shell (`/home` & `/settings`)**: micro/small business records, owner signup/login/logout with temporary lockout, strict per-business isolation, immutable action diary (ORM + PostgreSQL trigger), desktop sidebar + top search/add/profile bar collapsing to a mobile bottom bar, stage-aware Home views, and Business Profile + Settings. Payment tracking builds on top of this base next.
+Now includes the **multi-tenant business & authentication foundation**, **responsive App Shell (`/home` & `/settings`)**, and **Stage 3 Customers & Transactions (`/customers`, `/transactions`)**: micro/small business records, owner signup/login/logout with lockout, strict per-business isolation, immutable action diary (ORM + PostgreSQL trigger), customer & multi-contact directory (archive + delete protection), sale/delivery transactions with two-dates tracking and visible corrections, agreed payment terms, and an informational MSMED 45-day/15-day statutory limit helper. Invoices and payment receipts follow in Stage 4.
 
 ## Layout
 | Path | What |
 |---|---|
-| `backend/` | Django 5.2 + Django Ninja API (`apps/core`, `apps/businesses`, `apps/accounts`) |
+| `backend/` | Django 5.2 + Django Ninja API (`apps/core`, `apps/businesses`, `apps/accounts`, `apps/parties`, `apps/commerce`) |
 | `frontend/` | React + TypeScript + Vite + Tailwind SPA (built, then served by Django) |
 | `deploy/` | Caddyfile (TLS reverse proxy) |
 | `docs/` | OpenAPI export, ADRs |
