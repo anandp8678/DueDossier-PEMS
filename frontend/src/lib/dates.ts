@@ -1,6 +1,26 @@
-/** Dates are ISO strings from the API; display as DD-MM-YYYY in Asia/Kolkata. */
+const DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** Dates are ISO strings (UTC timestamp or YYYY-MM-DD) from the API; display DD-MM-YYYY in IST. */
 export function formatDateIn(iso: string): string {
-  const d = new Date(iso);
+  const trimmed = iso.trim();
+  const dateMatch = DATE_ONLY_RE.exec(trimmed);
+  if (dateMatch) {
+    const [, yStr, mStr, dStr] = dateMatch;
+    const year = Number(yStr);
+    const month = Number(mStr);
+    const day = Number(dStr);
+    const utcCheck = new Date(Date.UTC(year, month - 1, day));
+    if (
+      utcCheck.getUTCFullYear() !== year ||
+      utcCheck.getUTCMonth() !== month - 1 ||
+      utcCheck.getUTCDate() !== day
+    ) {
+      throw new Error(`Invalid date: ${iso}`);
+    }
+    return `${dStr}-${mStr}-${yStr}`;
+  }
+
+  const d = new Date(trimmed);
   if (Number.isNaN(d.getTime())) throw new Error(`Invalid date: ${iso}`);
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Kolkata",

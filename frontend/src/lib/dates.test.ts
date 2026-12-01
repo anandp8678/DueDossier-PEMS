@@ -6,6 +6,11 @@ describe("formatDateIn", () => {
     expect(formatDateIn("2026-03-31T20:00:00Z")).toBe("01-04-2026");
   });
 
+  it("formats ISO YYYY-MM-DD due dates without shifting day and rejects invalid dates", () => {
+    expect(formatDateIn("2026-12-10")).toBe("10-12-2026");
+    expect(() => formatDateIn("2026-02-30")).toThrow(/Invalid date/);
+  });
+
   it("formats UTC timestamp to Asia/Kolkata DD-MM-YYYY, HH:mm IST", () => {
     expect(formatDateTimeIn("2026-03-31T20:15:00Z")).toBe("01-04-2026, 01:45 IST");
     expect(formatDateTimeIn("2026-03-31T18:45:00Z")).toBe("01-04-2026, 00:15 IST");
