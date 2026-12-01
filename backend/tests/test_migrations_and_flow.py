@@ -18,16 +18,20 @@ def test_migration_graph_has_single_clean_leaves():
     assert loader.graph.leaf_nodes("core") == [("core", "0001_initial")]
     assert loader.graph.leaf_nodes("businesses") == [("businesses", "0001_initial")]
     assert loader.graph.leaf_nodes("accounts") == [("accounts", "0001_initial")]
+    assert loader.graph.leaf_nodes("parties") == [("parties", "0001_initial")]
+    assert loader.graph.leaf_nodes("commerce") == [("commerce", "0001_initial")]
 
 
 @pytest.mark.django_db(transaction=True)
 def test_stage1_to_stage2_migration_upgrade_path():
-    # Roll back Stage 2 apps while keeping Stage 1 (auth, contenttypes, sessions) applied.
+    # Roll back Stage 3 & Stage 2 apps while keeping Stage 1 (auth, contenttypes, sessions).
+    call_command("migrate", "commerce", "zero", verbosity=0)
+    call_command("migrate", "parties", "zero", verbosity=0)
     call_command("migrate", "accounts", "zero", verbosity=0)
     call_command("migrate", "businesses", "zero", verbosity=0)
     call_command("migrate", "core", "zero", verbosity=0)
 
-    # Re-apply Stage 2 cleanly on top of Stage 1 tables.
+    # Re-apply Stage 2 & Stage 3 cleanly on top of Stage 1 tables.
     call_command("migrate", verbosity=0)
 
 

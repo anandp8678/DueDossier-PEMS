@@ -109,6 +109,64 @@ def test_business_a_cannot_see_or_modify_business_b():
     assert "Business A Micro" in search_a.content.decode()
     assert "Business B Small" not in search_a.content.decode()
 
+    # Cross-tenant customer & transaction isolation (always uniform 404)
+    cust_b_resp = client_b.post(
+        "/api/customers",
+        data=json.dumps({"name": "Secret B Customer"}),
+        content_type="application/json",
+    )
+    assert cust_b_resp.status_code == 201
+    cust_b_id = cust_b_resp.json()["id"]
+    tx_b_resp = client_b.post(
+        "/api/transactions",
+        data=json.dumps(
+            {
+                "customer_id": cust_b_id,
+                "description": "Secret B Sale",
+                "amount": "9000.00",
+                "occurred_on": "2026-11-15",
+                "credit_days": 30,
+                "terms_written": True,
+            }
+        ),
+        content_type="application/json",
+    )
+    assert tx_b_resp.status_code == 201
+    tx_b_id = tx_b_resp.json()["id"]
+
+    assert client_a.get(f"/api/customers/{cust_b_id}").status_code == 404
+    assert (
+        client_a.patch(
+            f"/api/customers/{cust_b_id}",
+            data=json.dumps({"name": "Hijacked"}),
+            content_type="application/json",
+        ).status_code
+        == 404
+    )
+    assert client_a.post(f"/api/customers/{cust_b_id}/archive").status_code == 404
+    assert client_a.delete(f"/api/customers/{cust_b_id}").status_code == 404
+    assert (
+        client_a.post(
+            "/api/transactions",
+            data=json.dumps(
+                {
+                    "customer_id": cust_b_id,
+                    "description": "Cross tenant tx",
+                    "amount": "500.00",
+                    "occurred_on": "2026-11-20",
+                    "credit_days": 15,
+                    "terms_written": False,
+                }
+            ),
+            content_type="application/json",
+        ).status_code
+        == 404
+    )
+    assert client_a.get(f"/api/transactions/{tx_b_id}").status_code == 404
+    assert client_a.get(f"/api/transactions/{tx_b_id}/history").status_code == 404
+    assert "Secret B" not in client_a.get("/api/customers").content.decode()
+    assert "Secret B" not in client_a.get("/api/transactions").content.decode()
+
 
 @pytest.mark.django_db
 def test_business_a_cannot_see_business_b_diary_or_unknown_events():
@@ -216,6 +274,8 @@ def test_unauthenticated_and_missing_csrf_requests_are_rejected():
     assert anon.get("/api/business/audit").status_code == 401
     assert anon.get("/api/business/home").status_code == 401
     assert anon.get("/api/business/search?q=business").status_code == 401
+    assert anon.get("/api/customers").status_code == 401
+    assert anon.get("/api/transactions").status_code == 401
 
     csrf_client = Client(enforce_csrf_checks=True)
     tok = csrf_client.get("/api/csrf").cookies["csrftoken"].value
