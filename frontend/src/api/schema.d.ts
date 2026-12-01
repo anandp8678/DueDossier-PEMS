@@ -158,6 +158,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/business/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get stage capabilities and home workspace summary for own business */
+        get: operations["apps_businesses_api_get_business_home"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/business/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search records and navigation shortcuts within own business */
+        get: operations["apps_businesses_api_search_business_workspace"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -313,6 +347,146 @@ export interface components {
         AuditListOut: {
             /** Items */
             items: components["schemas"]["AuditEventOut"][];
+            /** Total */
+            total: number;
+        };
+        /** AgeingBucketOut */
+        AgeingBucketOut: {
+            /** Label */
+            label: string;
+            /** Amount Inr */
+            amount_inr: string;
+            /** Count */
+            count: number;
+        };
+        /** BusinessHomeOut */
+        BusinessHomeOut: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "onboarding" | "stage3_overview" | "stage4_dashboard";
+            business: components["schemas"]["BusinessOut"];
+            capabilities: components["schemas"]["StageCapabilitiesOut"];
+            onboarding: components["schemas"]["OnboardingOut"];
+            stage3?: components["schemas"]["Stage3SummaryOut"] | null;
+            dashboard?: components["schemas"]["DashboardSummaryOut"] | null;
+        };
+        /** DashboardSummaryOut */
+        DashboardSummaryOut: {
+            /** Total Owed Inr */
+            total_owed_inr: string;
+            /** Total Overdue Inr */
+            total_overdue_inr: string;
+            /** Ageing Buckets */
+            ageing_buckets: components["schemas"]["AgeingBucketOut"][];
+            /** Overdue Items */
+            overdue_items: components["schemas"]["OverdueItemOut"][];
+        };
+        /** OnboardingOut */
+        OnboardingOut: {
+            /** Has Business Details */
+            has_business_details: boolean;
+            /** Has Customers */
+            has_customers: boolean;
+            /** Has Transactions */
+            has_transactions: boolean;
+            /** Customer Count */
+            customer_count: number;
+            /** Transaction Count */
+            transaction_count: number;
+        };
+        /** OverdueItemOut */
+        OverdueItemOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Customer Name */
+            customer_name: string;
+            /** Reference */
+            reference: string;
+            /** Due Date */
+            due_date: string;
+            /** Days Overdue */
+            days_overdue: number;
+            /** Amount Inr */
+            amount_inr: string;
+        };
+        /** Stage3CustomerItemOut */
+        Stage3CustomerItemOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Subtitle */
+            subtitle: string;
+        };
+        /** Stage3SummaryOut */
+        Stage3SummaryOut: {
+            /** Customers */
+            customers: components["schemas"]["Stage3CustomerItemOut"][];
+            /** Upcoming Transactions */
+            upcoming_transactions: components["schemas"]["Stage3TransactionItemOut"][];
+            /** Customer Count */
+            customer_count: number;
+            /** Transaction Count */
+            transaction_count: number;
+        };
+        /** Stage3TransactionItemOut */
+        Stage3TransactionItemOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Customer Name */
+            customer_name: string;
+            /** Reference */
+            reference: string;
+            /** Amount Inr */
+            amount_inr: string;
+            /** Due Date */
+            due_date: string;
+            /** Is Overdue */
+            is_overdue: boolean;
+        };
+        /** StageCapabilitiesOut */
+        StageCapabilitiesOut: {
+            /** Parties */
+            parties: boolean;
+            /** Commerce */
+            commerce: boolean;
+            /** Receivables */
+            receivables: boolean;
+            /** Evidence */
+            evidence: boolean;
+            /** Cases */
+            cases: boolean;
+            /** Reporting */
+            reporting: boolean;
+        };
+        /** SearchHitOut */
+        SearchHitOut: {
+            /** Kind */
+            kind: string;
+            /** Title */
+            title: string;
+            /** Subtitle */
+            subtitle: string;
+            /** Path */
+            path: string;
+        };
+        /** WorkspaceSearchOut */
+        WorkspaceSearchOut: {
+            /** Query */
+            query: string;
+            /** Items */
+            items: components["schemas"]["SearchHitOut"][];
             /** Total */
             total: number;
         };
@@ -545,6 +719,49 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuditListOut"];
+                };
+            };
+        };
+    };
+    apps_businesses_api_get_business_home: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessHomeOut"];
+                };
+            };
+        };
+    };
+    apps_businesses_api_search_business_workspace: {
+        parameters: {
+            query?: {
+                q?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceSearchOut"];
                 };
             };
         };

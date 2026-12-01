@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from ninja import Schema
@@ -23,6 +23,89 @@ class BusinessUpdateIn(Schema):
     enterprise_type: str | None = None
     gstin: str | None = None
     udyam_number: str | None = None
+
+
+class StageCapabilitiesOut(Schema):
+    parties: bool
+    commerce: bool
+    receivables: bool
+    evidence: bool
+    cases: bool
+    reporting: bool
+
+
+class OnboardingOut(Schema):
+    has_business_details: bool
+    has_customers: bool
+    has_transactions: bool
+    customer_count: int
+    transaction_count: int
+
+
+class Stage3CustomerItemOut(Schema):
+    id: UUID
+    name: str
+    subtitle: str
+
+
+class Stage3TransactionItemOut(Schema):
+    id: UUID
+    customer_name: str
+    reference: str
+    amount_inr: str
+    due_date: str
+    is_overdue: bool
+
+
+class Stage3SummaryOut(Schema):
+    customers: list[Stage3CustomerItemOut]
+    upcoming_transactions: list[Stage3TransactionItemOut]
+    customer_count: int
+    transaction_count: int
+
+
+class AgeingBucketOut(Schema):
+    label: str
+    amount_inr: str
+    count: int
+
+
+class OverdueItemOut(Schema):
+    id: UUID
+    customer_name: str
+    reference: str
+    due_date: str
+    days_overdue: int
+    amount_inr: str
+
+
+class DashboardSummaryOut(Schema):
+    total_owed_inr: str
+    total_overdue_inr: str
+    ageing_buckets: list[AgeingBucketOut]
+    overdue_items: list[OverdueItemOut]
+
+
+class BusinessHomeOut(Schema):
+    mode: Literal["onboarding", "stage3_overview", "stage4_dashboard"]
+    business: BusinessOut
+    capabilities: StageCapabilitiesOut
+    onboarding: OnboardingOut
+    stage3: Stage3SummaryOut | None = None
+    dashboard: DashboardSummaryOut | None = None
+
+
+class SearchHitOut(Schema):
+    kind: str
+    title: str
+    subtitle: str
+    path: str
+
+
+class WorkspaceSearchOut(Schema):
+    query: str
+    items: list[SearchHitOut]
+    total: int
 
 
 class AuditEventOut(Schema):

@@ -1,8 +1,11 @@
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 import pytest
+from django.test import RequestFactory
 
+from apps.businesses import api as business_api
 from apps.businesses import workspace
 from apps.businesses.models import Business
 from apps.core.context import ActorContext
@@ -217,3 +220,34 @@ def test_workspace_search_scopes_business_and_providers(monkeypatch):
     assert "Kaveri Components" in titles
     assert "Registered Kaveri Components" in titles
     assert "Narmada Distributors" in titles
+
+
+def test_business_workspace_api_handlers(monkeypatch):
+    now = datetime.now(UTC)
+    biz = Business(
+        name="Malabar Spice Mills",
+        enterprise_type="small",
+        gstin="32AAPFU0939F1Z1",
+        recorded_at=now,
+        updated_at=now,
+    )
+    actor = ActorContext(
+        user_id=uuid4(),
+        business_id=biz.id,
+        actor_email="owner@malabar.in",
+        role="owner",
+    )
+    _patch_business_and_audit(monkeypatch, biz, audit_summaries=[])
+
+    req = RequestFactory().get("/api/business/home")
+    req.auth = actor  # type: ignore[attr-defined]
+    home = business_api.get_business_home(req)
+    assert home.mode == "onboarding"
+    assert home.business.name == "Malabar Spice Mills"
+    assert home.onboarding.has_business_details is True
+
+    search_req = RequestFactory().get("/api/business/search?q=Malabar")
+    search_req.auth = actor  # type: ignore[attr-defined]
+    search_out = business_api.search_business_workspace(search_req, q="Malabar")
+    assert search_out.total >= 1
+    assert search_out.items[0].title == "Malabar Spice Mills"
