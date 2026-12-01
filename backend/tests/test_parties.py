@@ -12,9 +12,15 @@ from apps.parties.models import Customer
 
 @pytest.fixture(autouse=True)
 def _reset_party_providers():
+    saved_guards = list(ledger._delete_guards)
+    saved_summaries = list(ledger._summary_providers)
     ledger.clear_party_providers()
     yield
     ledger.clear_party_providers()
+    for g in saved_guards:
+        ledger.register_customer_delete_guard(g)
+    for s in saved_summaries:
+        ledger.register_customer_summary_provider(s)
 
 
 def test_delete_customer_blocked_when_transactions_exist(monkeypatch):

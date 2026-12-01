@@ -192,6 +192,165 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List customers for own business */
+        get: operations["apps_parties_api_list_customers"];
+        put?: never;
+        /** Create a customer */
+        post: operations["apps_parties_api_create_customer_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/customers/{customer_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get customer detail */
+        get: operations["apps_parties_api_get_customer_view"];
+        put?: never;
+        post?: never;
+        /** Delete a customer (blocked if customer has any transactions) */
+        delete: operations["apps_parties_api_delete_customer_view"];
+        options?: never;
+        head?: never;
+        /** Update customer details */
+        patch: operations["apps_parties_api_update_customer_view"];
+        trace?: never;
+    };
+    "/api/customers/{customer_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive a customer */
+        post: operations["apps_parties_api_archive_customer_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/customers/{customer_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore an archived customer */
+        post: operations["apps_parties_api_restore_customer_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/customers/{customer_id}/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a contact point to a customer */
+        post: operations["apps_parties_api_add_contact_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/customers/{customer_id}/contacts/{contact_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a contact point from a customer */
+        delete: operations["apps_parties_api_delete_contact_view"];
+        options?: never;
+        head?: never;
+        /** Update a customer contact or mark it as main contact */
+        patch: operations["apps_parties_api_update_contact_view"];
+        trace?: never;
+    };
+    "/api/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List sale transactions for own business */
+        get: operations["apps_commerce_api_list_transactions_view"];
+        put?: never;
+        /** Record a new sale transaction */
+        post: operations["apps_commerce_api_create_transaction_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/transactions/{tx_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get single transaction detail */
+        get: operations["apps_commerce_api_get_transaction_view"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Correct a transaction with visible audit trail logging */
+        patch: operations["apps_commerce_api_correct_transaction_view"];
+        trace?: never;
+    };
+    "/api/transactions/{tx_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List creation and correction diary entries for a transaction */
+        get: operations["apps_commerce_api_get_transaction_history_view"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -490,6 +649,369 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** ContactOut */
+        ContactOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** Email */
+            email: string;
+            /** Address */
+            address: string;
+            /** Role */
+            role: string;
+            /** Is Primary */
+            is_primary: boolean;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** CustomerListItemOut */
+        CustomerListItemOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Gstin */
+            gstin: string;
+            /** Pan */
+            pan: string;
+            /** Notes */
+            notes: string;
+            /** Is Archived */
+            is_archived: boolean;
+            /** Archived At */
+            archived_at: string | null;
+            primary_contact: components["schemas"]["ContactOut"] | null;
+            /** Contact Count */
+            contact_count: number;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** CustomerListOut */
+        CustomerListOut: {
+            /** Items */
+            items: components["schemas"]["CustomerListItemOut"][];
+            /** Total */
+            total: number;
+        };
+        /** ContactIn */
+        ContactIn: {
+            /** Name */
+            name: string;
+            /**
+             * Phone
+             * @default
+             */
+            phone: string;
+            /**
+             * Email
+             * @default
+             */
+            email: string;
+            /**
+             * Address
+             * @default
+             */
+            address: string;
+            /**
+             * Role
+             * @default
+             */
+            role: string;
+            /**
+             * Is Primary
+             * @default false
+             */
+            is_primary: boolean;
+        };
+        /** CustomerCreateIn */
+        CustomerCreateIn: {
+            /** Name */
+            name: string;
+            /**
+             * Gstin
+             * @default
+             */
+            gstin: string;
+            /**
+             * Pan
+             * @default
+             */
+            pan: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            initial_contact?: components["schemas"]["ContactIn"] | null;
+        };
+        /** CustomerDetailOut */
+        CustomerDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Gstin */
+            gstin: string;
+            /** Pan */
+            pan: string;
+            /** Notes */
+            notes: string;
+            /** Is Archived */
+            is_archived: boolean;
+            /** Archived At */
+            archived_at: string | null;
+            /** Contacts */
+            contacts: components["schemas"]["ContactOut"][];
+            /** Total Sold Inr */
+            total_sold_inr: string;
+            /** Transaction Count */
+            transaction_count: number;
+            /** Past Due Count */
+            past_due_count: number;
+            /** Transactions */
+            transactions: components["schemas"]["CustomerTransactionSummaryOut"][];
+            /** Can Delete */
+            can_delete: boolean;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** CustomerTransactionSummaryOut */
+        CustomerTransactionSummaryOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Description */
+            description: string;
+            /** Reference Number */
+            reference_number: string;
+            /** Amount Inr */
+            amount_inr: string;
+            /** Occurred On */
+            occurred_on: string;
+            /** Recorded At */
+            recorded_at: string;
+            /** Updated At */
+            updated_at: string;
+            /** Credit Days */
+            credit_days: number;
+            /** Terms Written */
+            terms_written: boolean;
+            /** Due Date */
+            due_date: string;
+            assessment: components["schemas"]["TermsAssessmentOut"];
+        };
+        /** TermsAssessmentOut */
+        TermsAssessmentOut: {
+            /** Credit Days */
+            credit_days: number;
+            /** Terms Written */
+            terms_written: boolean;
+            /** Agreed Due Date */
+            agreed_due_date: string;
+            /** Msmed Applies */
+            msmed_applies: boolean;
+            /** Legal Cap Days */
+            legal_cap_days: number | null;
+            /** Legal Limit Date */
+            legal_limit_date: string | null;
+            /** Exceeds Legal Cap */
+            exceeds_legal_cap: boolean;
+            /** Days Over Cap */
+            days_over_cap: number;
+            /** Is Past Due */
+            is_past_due: boolean;
+            /** Days Past Due */
+            days_past_due: number;
+            /** Is Past Legal Limit */
+            is_past_legal_limit: boolean;
+            /** Notice */
+            notice: string;
+        };
+        /** CustomerUpdateIn */
+        CustomerUpdateIn: {
+            /** Name */
+            name?: string | null;
+            /** Gstin */
+            gstin?: string | null;
+            /** Pan */
+            pan?: string | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** ContactUpdateIn */
+        ContactUpdateIn: {
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Address */
+            address?: string | null;
+            /** Role */
+            role?: string | null;
+            /** Is Primary */
+            is_primary?: boolean | null;
+        };
+        /** TransactionListOut */
+        TransactionListOut: {
+            /** Items */
+            items: components["schemas"]["TransactionOut"][];
+            /** Total */
+            total: number;
+            /** Total Amount Inr */
+            total_amount_inr: string;
+            /** Past Due Count */
+            past_due_count: number;
+        };
+        /** TransactionOut */
+        TransactionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /** Customer Name */
+            customer_name: string;
+            /** Customer Archived */
+            customer_archived: boolean;
+            /** Description */
+            description: string;
+            /** Reference Number */
+            reference_number: string;
+            /** Amount Inr */
+            amount_inr: string;
+            /**
+             * Occurred On
+             * Format: date
+             */
+            occurred_on: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Credit Days */
+            credit_days: number;
+            /** Terms Written */
+            terms_written: boolean;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            assessment: components["schemas"]["TermsAssessmentOut"];
+        };
+        /** TransactionCreateIn */
+        TransactionCreateIn: {
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /** Description */
+            description: string;
+            /**
+             * Reference Number
+             * @default
+             */
+            reference_number: string;
+            /** Amount */
+            amount: string;
+            /**
+             * Occurred On
+             * Format: date
+             */
+            occurred_on: string;
+            /** Credit Days */
+            credit_days: number;
+            /**
+             * Terms Written
+             * @default false
+             */
+            terms_written: boolean;
+        };
+        /** TransactionCorrectIn */
+        TransactionCorrectIn: {
+            /** Description */
+            description?: string | null;
+            /** Reference Number */
+            reference_number?: string | null;
+            /** Amount */
+            amount?: string | null;
+            /** Occurred On */
+            occurred_on?: string | null;
+            /** Credit Days */
+            credit_days?: number | null;
+            /** Terms Written */
+            terms_written?: boolean | null;
+            /**
+             * Correction Reason
+             * @default
+             */
+            correction_reason: string;
+        };
+        /** TransactionHistoryOut */
+        TransactionHistoryOut: {
+            /** Items */
+            items: components["schemas"]["AuditEventOut"][];
+            /** Total */
+            total: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -762,6 +1284,357 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkspaceSearchOut"];
+                };
+            };
+        };
+    };
+    apps_parties_api_list_customers: {
+        parameters: {
+            query?: {
+                q?: string;
+                include_archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerListOut"];
+                };
+            };
+        };
+    };
+    apps_parties_api_create_customer_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerListItemOut"];
+                };
+            };
+        };
+    };
+    apps_parties_api_get_customer_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDetailOut"];
+                };
+            };
+        };
+    };
+    apps_parties_api_delete_customer_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apps_parties_api_update_customer_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerListItemOut"];
+                };
+            };
+        };
+    };
+    apps_parties_api_archive_customer_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerListItemOut"];
+                };
+            };
+        };
+    };
+    apps_parties_api_restore_customer_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerListItemOut"];
+                };
+            };
+        };
+    };
+    apps_parties_api_add_contact_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactOut"];
+                };
+            };
+        };
+    };
+    apps_parties_api_delete_contact_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer_id: string;
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apps_parties_api_update_contact_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer_id: string;
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactOut"];
+                };
+            };
+        };
+    };
+    apps_commerce_api_list_transactions_view: {
+        parameters: {
+            query?: {
+                customer_id?: string | null;
+                overdue_only?: boolean;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionListOut"];
+                };
+            };
+        };
+    };
+    apps_commerce_api_create_transaction_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransactionCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionOut"];
+                };
+            };
+        };
+    };
+    apps_commerce_api_get_transaction_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tx_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionOut"];
+                };
+            };
+        };
+    };
+    apps_commerce_api_correct_transaction_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tx_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransactionCorrectIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionOut"];
+                };
+            };
+        };
+    };
+    apps_commerce_api_get_transaction_history_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tx_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionHistoryOut"];
                 };
             };
         };

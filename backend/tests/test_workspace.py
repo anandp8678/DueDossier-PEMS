@@ -13,9 +13,15 @@ from apps.core.context import ActorContext
 
 @pytest.fixture(autouse=True)
 def _reset_workspace_providers():
+    saved_home = list(workspace._home_providers)
+    saved_search = list(workspace._search_providers)
     workspace.clear_workspace_providers()
     yield
     workspace.clear_workspace_providers()
+    for p in saved_home:
+        workspace.register_home_provider(p)
+    for p in saved_search:
+        workspace.register_search_provider(p)
 
 
 def test_stage_capabilities_reflect_installed_apps():
