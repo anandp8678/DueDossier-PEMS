@@ -4,10 +4,13 @@ import { RedirectIfAuthenticated, RequireAuth } from "@/features/auth/AuthGuards
 import { LoginPage } from "@/features/auth/LoginPage";
 import { SignupPage } from "@/features/auth/SignupPage";
 import { useAuthSession } from "@/features/auth/useAuth";
+import { CustomerDetailPage } from "@/features/customers/CustomerDetailPage";
+import { CustomersPage } from "@/features/customers/CustomersPage";
 import { HomePage } from "@/features/home/HomePage";
 import { SettingsPage } from "@/features/settings/SettingsPage";
 import { AppShell } from "@/features/shell/AppShell";
 import { StatusPage } from "@/features/status/StatusPage";
+import { TransactionsPage } from "@/features/transactions/TransactionsPage";
 
 function HomeRedirect() {
   const auth = useAuthSession();
@@ -102,6 +105,9 @@ export function App() {
         }
       >
         <Route path="/home" element={<HomePage />} />
+        <Route path="/customers" element={<CustomersPage />} />
+        <Route path="/customers/:customerId" element={<CustomerDetailPage />} />
+        <Route path="/transactions" element={<TransactionsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/business" element={<Navigate to="/settings" replace />} />
       </Route>

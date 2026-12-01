@@ -190,4 +190,38 @@ describe("App routing and session lifecycle", () => {
     expect(await screen.findByRole("heading", { name: "Settings" })).toBeInTheDocument();
     expect(screen.getByLabelText("Primary sidebar")).toBeInTheDocument();
   });
+
+  it("navigates to Customers and Transactions inside AppShell when Stage 3 is enabled", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input instanceof Request ? input.url : "";
+      if (url.endsWith("/api/auth/me")) return jsonResp(SAMPLE_SESSION);
+      if (url.endsWith("/api/business/home")) {
+        return jsonResp({
+          ...SAMPLE_HOME,
+          capabilities: { ...SAMPLE_HOME.capabilities, parties: true, commerce: true },
+        });
+      }
+      if (url.endsWith("/api/customers")) return jsonResp({ items: [], total: 0 });
+      if (url.endsWith("/api/transactions")) {
+        return jsonResp({ items: [], total: 0, total_amount_inr: "0.00", past_due_count: 0 });
+      }
+      return jsonResp({}, 404);
+    });
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={["/home"]}>
+          <App />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    const sidebar = await screen.findByLabelText("Primary sidebar");
+    const customersLink = await within(sidebar).findByRole("link", { name: "Customers" });
+    fireEvent.click(customersLink);
+    expect(await screen.findByRole("heading", { name: "Customers" })).toBeInTheDocument();
+
+    fireEvent.click(within(sidebar).getByRole("link", { name: "Transactions" }));
+    expect(await screen.findByRole("heading", { name: "Transactions" })).toBeInTheDocument();
+  });
 });

@@ -194,7 +194,12 @@ function Stage3Overview({
               <ul className="divide-y divide-slate-100">
                 {stage3.customers.map((customer) => (
                   <li key={customer.id} className="py-3 first:pt-0 last:pb-0">
-                    <p className="text-base font-medium text-ink">{customer.name}</p>
+                    <Link
+                      to={`/customers/${customer.id}`}
+                      className="text-base font-medium text-brand hover:underline"
+                    >
+                      {customer.name}
+                    </Link>
                     {customer.subtitle && (
                       <p className="text-sm text-muted">{customer.subtitle}</p>
                     )}
