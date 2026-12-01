@@ -18,10 +18,10 @@ def _reset_workspace_providers():
     workspace.clear_workspace_providers()
 
 
-def test_stage_capabilities_default_off_in_stage2():
+def test_stage_capabilities_reflect_installed_apps():
     caps = workspace.get_stage_capabilities()
     assert caps == workspace.StageCapabilities(
-        parties=False,
+        parties=True,
         commerce=False,
         receivables=False,
         evidence=False,
