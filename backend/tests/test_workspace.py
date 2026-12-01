@@ -22,7 +22,7 @@ def test_stage_capabilities_reflect_installed_apps():
     caps = workspace.get_stage_capabilities()
     assert caps == workspace.StageCapabilities(
         parties=True,
-        commerce=False,
+        commerce=True,
         receivables=False,
         evidence=False,
         cases=False,

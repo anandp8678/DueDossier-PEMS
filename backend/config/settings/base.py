@@ -20,6 +20,7 @@ INSTALLED_APPS = [
     "apps.businesses",
     "apps.accounts",
     "apps.parties",
+    "apps.commerce",
 ]
 
 MIDDLEWARE = [
