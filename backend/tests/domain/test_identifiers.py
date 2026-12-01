@@ -5,7 +5,12 @@ from apps.core.domain.identifiers import (
     compute_gstin_check_digit,
     normalize_business_name,
     normalize_email,
+    normalize_optional_email,
+    normalize_optional_text,
+    normalize_phone,
+    normalize_required_name,
     validate_gstin,
+    validate_pan,
     validate_udyam,
 )
 
@@ -87,3 +92,32 @@ def test_validate_udyam_invalid(bad):
     with pytest.raises(ValidationFailed) as exc:
         validate_udyam(bad)
     assert "udyam_number" in exc.value.details["fields"]
+
+
+def test_validate_pan():
+    assert validate_pan(None) == ""
+    assert validate_pan("  ") == ""
+    assert validate_pan(" aapfu0939f ") == "AAPFU0939F"
+    for bad in ("AAPFU0939", "123450939F", "AAPFU09391"):
+        with pytest.raises(ValidationFailed) as exc:
+            validate_pan(bad)
+        assert "pan" in exc.value.details["fields"]
+
+
+def test_normalize_party_name_and_contact_fields():
+    assert normalize_required_name("  Kaveri   Pumps ", label="Customer name") == "Kaveri Pumps"
+    with pytest.raises(ValidationFailed) as exc:
+        normalize_required_name("   ", label="Customer name")
+    assert "Customer name is required" in exc.value.details["fields"]["name"]
+
+    assert normalize_phone("  +91  98200-12345 ") == "+91 98200-12345"
+    assert normalize_phone("   ") == ""
+    with pytest.raises(ValidationFailed) as exc:
+        normalize_phone("123")
+    assert "phone" in exc.value.details["fields"]
+
+    assert normalize_optional_email("") == ""
+    assert normalize_optional_email(" Accounts@Firm.IN ") == "accounts@firm.in"
+    assert normalize_optional_text("  note  ", max_len=20, field="notes") == "note"
+    with pytest.raises(ValidationFailed):
+        normalize_optional_text("x" * 21, max_len=20, field="notes")

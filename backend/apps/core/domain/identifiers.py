@@ -17,9 +17,12 @@ _VALID_GST_STATE_CODES: Final = frozenset(
     {f"{n:02d}" for n in range(1, 39)} | {"97", "99"}
 )
 _UDYAM_RE: Final = re.compile(r"^UDYAM-[A-Z]{2}-[0-9]{2}-[0-9]{7}$")
+_PAN_RE: Final = re.compile(r"^[A-Z]{5}[0-9]{4}[A-Z]$")
+_PHONE_CHARS_RE: Final = re.compile(r"^[0-9+\-\s()]+$")
 
 MAX_EMAIL_LEN: Final = 254
 MAX_BUSINESS_NAME_LEN: Final = 200
+MAX_PHONE_LEN: Final = 32
 
 
 def normalize_email(value: str) -> str:
@@ -93,4 +96,73 @@ def validate_udyam(value: str | None) -> str:
     msg = "Enter a valid Udyam number (for example, UDYAM-MH-01-0000123)"
     if not _UDYAM_RE.match(cleaned):
         raise ValidationFailed(msg, details={"fields": {"udyam_number": msg}})
+    return cleaned
+
+
+def validate_pan(value: str | None) -> str:
+    """Normalize and validate an optional Indian PAN (returns '' when blank)."""
+    if value is None:
+        return ""
+    cleaned = value.strip().upper()
+    if not cleaned:
+        return ""
+    msg = "Enter a valid 10-character PAN (for example, AAPFU0939F)"
+    if not _PAN_RE.match(cleaned):
+        raise ValidationFailed(msg, details={"fields": {"pan": msg}})
+    return cleaned
+
+
+def normalize_required_name(
+    value: str,
+    *,
+    field: str = "name",
+    label: str = "Name",
+    max_len: int = MAX_BUSINESS_NAME_LEN,
+) -> str:
+    """Trim whitespace, collapse runs, and validate a required name field."""
+    cleaned = " ".join(value.split())
+    if not cleaned:
+        raise ValidationFailed(
+            f"{label} is required",
+            details={"fields": {field: f"{label} is required"}},
+        )
+    if len(cleaned) > max_len:
+        msg = f"{label} must be at most {max_len} characters"
+        raise ValidationFailed(msg, details={"fields": {field: msg}})
+    return cleaned
+
+
+def normalize_phone(value: str | None) -> str:
+    """Normalize and validate an optional phone number (returns '' when blank)."""
+    if value is None:
+        return ""
+    cleaned = " ".join(value.split())
+    if not cleaned:
+        return ""
+    digit_count = sum(ch.isdigit() for ch in cleaned)
+    if (
+        len(cleaned) > MAX_PHONE_LEN
+        or not _PHONE_CHARS_RE.match(cleaned)
+        or digit_count < 6
+    ):
+        msg = "Enter a valid phone number"
+        raise ValidationFailed(msg, details={"fields": {"phone": msg}})
+    return cleaned
+
+
+def normalize_optional_email(value: str | None) -> str:
+    """Validate optional email (returns '' when blank)."""
+    if value is None or not value.strip():
+        return ""
+    return normalize_email(value)
+
+
+def normalize_optional_text(value: str | None, *, max_len: int, field: str) -> str:
+    """Trim optional free-text field and enforce max length."""
+    if value is None:
+        return ""
+    cleaned = value.strip()
+    if len(cleaned) > max_len:
+        msg = f"Must be at most {max_len} characters"
+        raise ValidationFailed(msg, details={"fields": {field: msg}})
     return cleaned
