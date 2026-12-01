@@ -30,6 +30,7 @@ export function useUpdateBusiness() {
         prev ? { ...prev, business: updated } : prev,
       );
       queryClient.invalidateQueries({ queryKey: BUSINESS_AUDIT_KEY });
+      queryClient.invalidateQueries({ queryKey: ["workspace"] });
     },
   });
 }

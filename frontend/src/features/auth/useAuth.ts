@@ -26,6 +26,7 @@ export function useLogin() {
     mutationFn: (payload: LoginPayload) => loginRequest(payload),
     onSuccess: (session) => {
       queryClient.removeQueries({ queryKey: ["business"] });
+      queryClient.removeQueries({ queryKey: ["workspace"] });
       queryClient.setQueryData(AUTH_QUERY_KEY, session);
     },
   });
@@ -37,6 +38,7 @@ export function useSignup() {
     mutationFn: (payload: SignupPayload) => signupRequest(payload),
     onSuccess: (session) => {
       queryClient.removeQueries({ queryKey: ["business"] });
+      queryClient.removeQueries({ queryKey: ["workspace"] });
       queryClient.setQueryData(AUTH_QUERY_KEY, session);
     },
   });
