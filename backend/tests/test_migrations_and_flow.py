@@ -49,7 +49,7 @@ def test_full_dev_auth_profile_and_diary_flow(settings):
         "Referer": "http://localhost:5173/",
     }
 
-    assert c.get("/api/ready").json() == {"status": "ready"}
+    assert c.get("/api/ready", HTTP_HOST="localhost:5173").json() == {"status": "ready"}
     csrf_resp = c.get("/api/csrf", HTTP_HOST="localhost:5173")
     assert csrf_resp.status_code == 200
     tok = csrf_resp.cookies["csrftoken"].value

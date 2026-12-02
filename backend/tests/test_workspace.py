@@ -29,7 +29,7 @@ def test_stage_capabilities_reflect_installed_apps():
     assert caps == workspace.StageCapabilities(
         parties=True,
         commerce=True,
-        receivables=False,
+        receivables=True,
         evidence=False,
         cases=False,
         reporting=False,
