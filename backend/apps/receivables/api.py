@@ -24,6 +24,11 @@ from apps.receivables.invoices import (
     record_invoice,
 )
 from apps.receivables.models import Invoice, Payment
+from apps.receivables.overview import (
+    OverdueBucket,
+    get_summary_for_actor,
+    list_overdue_for_actor,
+)
 from apps.receivables.payments import (
     AllocationInput,
     allocate_payment,
@@ -45,6 +50,7 @@ from apps.receivables.schemas import (
     InvoiceLineOut,
     InvoiceListOut,
     InvoiceOut,
+    OverdueListOut,
     PaymentAllocateIn,
     PaymentAllocationIn,
     PaymentAllocationOut,
@@ -52,10 +58,12 @@ from apps.receivables.schemas import (
     PaymentListOut,
     PaymentOut,
     PaymentReverseIn,
+    ReceivablesSummaryOut,
 )
 
 invoices_router = Router(tags=["invoices"])
 payments_router = Router(tags=["payments"])
+receivables_router = Router(tags=["receivables"])
 
 
 def _money(value: Decimal) -> str:
@@ -351,3 +359,36 @@ def reverse_payment_view(
         ip_address=get_client_ip(request),
     )
     return _to_payment_out(payment)
+
+
+@receivables_router.get(
+    "/overdue", response=OverdueListOut, summary="Overdue invoices, most days late first"
+)
+def list_overdue_view(
+    request: HttpRequest,
+    customer_id: UUID | None = None,
+    bucket: OverdueBucket | None = None,
+    q: str = "",
+) -> OverdueListOut:
+    items, _, today = list_overdue_for_actor(
+        get_actor(request), customer_id=customer_id, bucket=bucket, query=q
+    )
+    outs = [to_invoice_out(inv, today) for inv in items]
+    total = sum((Money.of(o.balance_inr) for o in outs), Money.zero())
+    return OverdueListOut(
+        items=outs, total=len(outs), total_overdue_inr=total.to_str(), as_of=today
+    )
+
+
+@receivables_router.get(
+    "/summary",
+    response=ReceivablesSummaryOut,
+    summary="Owed, overdue and unapplied credit for the business or one customer",
+)
+def get_summary_view(
+    request: HttpRequest, customer_id: UUID | None = None
+) -> ReceivablesSummaryOut:
+    s = get_summary_for_actor(get_actor(request), customer_id=customer_id)
+    return ReceivablesSummaryOut(
+        owed_inr=s.owed.to_str(), overdue_inr=s.overdue.to_str(), credit_inr=s.credit.to_str()
+    )

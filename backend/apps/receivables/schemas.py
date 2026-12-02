@@ -182,3 +182,16 @@ class PaymentOut(Schema):
 class PaymentListOut(Schema):
     items: list[PaymentOut]
     total: int
+
+
+class OverdueListOut(Schema):
+    items: list[InvoiceOut]
+    total: int
+    total_overdue_inr: str
+    as_of: date
+
+
+class ReceivablesSummaryOut(Schema):
+    owed_inr: str
+    overdue_inr: str
+    credit_inr: str
