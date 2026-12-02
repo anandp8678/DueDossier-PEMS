@@ -9,6 +9,7 @@ import { CustomersPage } from "@/features/customers/CustomersPage";
 import { HomePage } from "@/features/home/HomePage";
 import { InvoiceDetailPage } from "@/features/invoices/InvoiceDetailPage";
 import { InvoicesPage } from "@/features/invoices/InvoicesPage";
+import { OverduePage } from "@/features/overdue/OverduePage";
 import { PaymentsPage } from "@/features/payments/PaymentsPage";
 import { SettingsPage } from "@/features/settings/SettingsPage";
 import { AppShell } from "@/features/shell/AppShell";
@@ -114,6 +115,7 @@ export function App() {
         <Route path="/invoices" element={<InvoicesPage />} />
         <Route path="/invoices/:invoiceId" element={<InvoiceDetailPage />} />
         <Route path="/payments" element={<PaymentsPage />} />
+        <Route path="/overdue" element={<OverduePage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/business" element={<Navigate to="/settings" replace />} />
       </Route>

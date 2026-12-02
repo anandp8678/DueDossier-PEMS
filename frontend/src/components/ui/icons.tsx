@@ -52,6 +52,16 @@ export function TransactionsIcon(props: IconProps) {
   );
 }
 
+export function OverdueIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <circle cx="12" cy="13" r="8" />
+      <path d="M12 9v4l2.5 2.5" />
+      <path d="M9 2h6" />
+    </IconBase>
+  );
+}
+
 export function InvoicesIcon(props: IconProps) {
   return (
     <IconBase {...props}>
@@ -170,6 +180,7 @@ export function ChevronRightIcon(props: IconProps) {
 
 const NAV_ICON_MAP: Record<NavIconId, (props: IconProps) => JSX.Element> = {
   home: HomeIcon,
+  overdue: OverdueIcon,
   customers: CustomersIcon,
   transactions: TransactionsIcon,
   invoices: InvoicesIcon,

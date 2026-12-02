@@ -42,6 +42,7 @@ describe("shell navigation stage gating", () => {
     };
     expect(getVisiblePrimaryNavItems(allStages).map((i) => i.label)).toEqual([
       "Home",
+      "Overdue",
       "Customers",
       "Transactions",
       "Invoices",
@@ -54,6 +55,7 @@ describe("shell navigation stage gating", () => {
     const mobile = getMobileBarItems(allStages);
     expect(mobile.map((i) => i.label)).toEqual(["Home", "Customers", "Add", "Reports", "More"]);
     expect(getMobileMoreNavItems(allStages).map((i) => i.label)).toEqual([
+      "Overdue",
       "Transactions",
       "Invoices",
       "Payments",

@@ -11,6 +11,7 @@ import type {
 } from "@/features/workspace/api";
 import { useWorkspaceHome } from "@/features/workspace/useWorkspace";
 import { formatDateIn } from "@/lib/dates";
+import { inrToPaise } from "@/lib/invoice";
 import { formatInr } from "@/lib/money";
 
 function PrimaryLinkButton({ to, children }: { to: string; children: string }) {
@@ -276,55 +277,79 @@ function Stage4Dashboard({
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          { label: "Total owed", value: dashboard.total_owed_inr, tone: "text-ink" },
+          { label: "Total overdue", value: dashboard.total_overdue_inr, tone: "text-red-800" },
+          { label: "Due this week", value: dashboard.due_this_week_inr, tone: "text-ink" },
+          {
+            label: "Received, last 30 days",
+            value: dashboard.received_last_30_days_inr,
+            tone: "text-emerald-800",
+          },
+        ].map((stat) => (
+          <Card key={stat.label}>
+            <CardBody>
+              <p className="text-sm font-medium text-muted">{stat.label}</p>
+              <p className={`mt-1 text-2xl font-semibold tabular-nums ${stat.tone}`}>
+                {formatInr(stat.value)}
+              </p>
+            </CardBody>
+          </Card>
+        ))}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
         <Card>
+          <CardHeader title="Ageing" subtitle="What is still owed, by days past the due date" />
           <CardBody>
-            <p className="text-sm font-medium text-muted">Total owed</p>
-            <p className="mt-1 text-3xl font-semibold tabular-nums text-ink">
-              {formatInr(dashboard.total_owed_inr)}
-            </p>
+            <AgeingBars buckets={dashboard.ageing_buckets} />
           </CardBody>
         </Card>
+
         <Card>
+          <CardHeader title="Customers who owe the most" />
           <CardBody>
-            <p className="text-sm font-medium text-muted">Total overdue</p>
-            <p className="mt-1 text-3xl font-semibold tabular-nums text-red-800">
-              {formatInr(dashboard.total_overdue_inr)}
-            </p>
+            {dashboard.top_debtors.length === 0 ? (
+              <p className="text-sm text-muted">Nobody owes anything right now.</p>
+            ) : (
+              <ul className="divide-y divide-slate-100">
+                {dashboard.top_debtors.map((d) => (
+                  <li key={d.customer_id} className="flex items-center justify-between gap-3 py-2.5">
+                    <Link
+                      to={`/customers/${d.customer_id}`}
+                      className="font-medium text-ink hover:underline"
+                    >
+                      {d.customer_name}
+                    </Link>
+                    <div className="text-right">
+                      <p className="font-semibold tabular-nums text-ink">
+                        {formatInr(d.balance_inr)}
+                      </p>
+                      {d.overdue_inr !== "0.00" && (
+                        <p className="text-xs text-red-700">
+                          {formatInr(d.overdue_inr)} overdue
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardBody>
         </Card>
       </div>
 
       <Card>
-        <CardHeader title="Ageing breakdown" subtitle="Overdue balances grouped by days past due" />
-        <CardBody>
-          {dashboard.ageing_buckets.length === 0 ? (
-            <p className="text-sm text-muted">No ageing buckets to display.</p>
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {dashboard.ageing_buckets.map((bucket) => (
-                <div
-                  key={bucket.label}
-                  className="rounded-md border border-slate-200 bg-surface px-4 py-3"
-                >
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted">
-                    {bucket.label}
-                  </p>
-                  <p className="mt-1 text-lg font-semibold tabular-nums text-ink">
-                    {formatInr(bucket.amount_inr)}
-                  </p>
-                  <p className="text-xs text-muted">
-                    {bucket.count} {bucket.count === 1 ? "item" : "items"}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardBody>
-      </Card>
-
-      <Card>
-        <CardHeader title="Overdue receivables" subtitle="Sorted by urgency" />
+        <CardHeader
+          title="Most overdue"
+          subtitle="Most days late first"
+          meta={
+            <Link to="/overdue" className="font-medium text-brand hover:underline">
+              See all overdue
+            </Link>
+          }
+        />
         <CardBody>
           {dashboard.overdue_items.length === 0 ? (
             <p className="text-sm text-muted">No overdue invoices right now.</p>
@@ -338,7 +363,10 @@ function Stage4Dashboard({
                   <div>
                     <p className="text-base font-medium text-ink">{item.customer_name}</p>
                     <p className="text-sm text-muted">
-                      {item.reference} · Due {formatDateIn(item.due_date)}
+                      <Link to={`/invoices/${item.id}`} className="text-brand hover:underline">
+                        {item.reference}
+                      </Link>{" "}
+                      · Due {formatDateIn(item.due_date)}
                     </p>
                   </div>
                   <div className="text-right">
@@ -356,6 +384,44 @@ function Stage4Dashboard({
         </CardBody>
       </Card>
     </div>
+  );
+}
+
+/** One series (amount per bucket): one hue, values printed beside each bar, no legend. */
+function AgeingBars({ buckets }: { buckets: DashboardSummary["ageing_buckets"] }) {
+  if (buckets.length === 0) return <p className="text-sm text-muted">Nothing owed right now.</p>;
+  const paise = buckets.map((b) => inrToPaise(b.amount_inr) ?? 0n);
+  const max = paise.reduce((a, b) => (b > a ? b : a), 0n);
+  return (
+    <ul className="space-y-3">
+      {buckets.map((b, i) => {
+        const width = max > 0n ? Number((paise[i] * 1000n) / max) / 10 : 0;
+        const to = b.key === "not_due" ? "/invoices" : `/overdue?bucket=${b.key}`;
+        return (
+          <li key={b.key || b.label}>
+            <Link
+              to={to}
+              title={`${b.label}: ${formatInr(b.amount_inr)} on ${b.count} ${b.count === 1 ? "invoice" : "invoices"}`}
+              className="group block rounded-md px-1 py-0.5 hover:bg-slate-50"
+            >
+              <div className="flex items-baseline justify-between gap-3 text-sm">
+                <span className="text-ink">{b.label}</span>
+                <span className="tabular-nums text-ink">
+                  {formatInr(b.amount_inr)}{" "}
+                  <span className="text-xs text-muted">({b.count})</span>
+                </span>
+              </div>
+              <div className="mt-1 h-2.5 w-full rounded-full bg-slate-100">
+                <div
+                  className="h-2.5 rounded-full bg-brand group-hover:opacity-80"
+                  style={{ width: `${width}%`, minWidth: paise[i] > 0n ? "4px" : 0 }}
+                />
+              </div>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

@@ -26,6 +26,7 @@ export const DEFAULT_STAGE_FLAGS: StageFlags = {
 
 export type NavIconId =
   | "home"
+  | "overdue"
   | "customers"
   | "transactions"
   | "invoices"
@@ -45,6 +46,7 @@ export interface NavItem {
 /** Canonical laptop sidebar order; items appear only once their stage is built. */
 export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
   { id: "home", label: "Home", to: "/home" },
+  { id: "overdue", label: "Overdue", to: "/overdue", stage: "receivables" },
   { id: "customers", label: "Customers", to: "/customers", stage: "parties" },
   { id: "transactions", label: "Transactions", to: "/transactions", stage: "commerce" },
   { id: "invoices", label: "Invoices", to: "/invoices", stage: "receivables" },
