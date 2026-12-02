@@ -87,7 +87,7 @@ export function TransactionsPage() {
               <p className="mt-1 text-2xl font-semibold tabular-nums text-red-800">
                 {txQuery.data.past_due_count}
               </p>
-              <p className="mt-0.5 text-xs text-muted">Payment receipts unlock in Stage 4</p>
+              <p className="mt-0.5 text-xs text-muted">What is still owed is tracked on invoices</p>
             </CardBody>
           </Card>
         </div>

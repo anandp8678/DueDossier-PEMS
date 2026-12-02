@@ -7,6 +7,9 @@ import { useAuthSession } from "@/features/auth/useAuth";
 import { CustomerDetailPage } from "@/features/customers/CustomerDetailPage";
 import { CustomersPage } from "@/features/customers/CustomersPage";
 import { HomePage } from "@/features/home/HomePage";
+import { InvoiceDetailPage } from "@/features/invoices/InvoiceDetailPage";
+import { InvoicesPage } from "@/features/invoices/InvoicesPage";
+import { PaymentsPage } from "@/features/payments/PaymentsPage";
 import { SettingsPage } from "@/features/settings/SettingsPage";
 import { AppShell } from "@/features/shell/AppShell";
 import { StatusPage } from "@/features/status/StatusPage";
@@ -108,6 +111,9 @@ export function App() {
         <Route path="/customers" element={<CustomersPage />} />
         <Route path="/customers/:customerId" element={<CustomerDetailPage />} />
         <Route path="/transactions" element={<TransactionsPage />} />
+        <Route path="/invoices" element={<InvoicesPage />} />
+        <Route path="/invoices/:invoiceId" element={<InvoiceDetailPage />} />
+        <Route path="/payments" element={<PaymentsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/business" element={<Navigate to="/settings" replace />} />
       </Route>

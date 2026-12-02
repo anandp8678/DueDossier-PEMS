@@ -10,6 +10,7 @@ import {
   type EditableTransactionShape,
   TransactionFormModal,
 } from "@/features/transactions/TransactionFormModal";
+import { CustomerReceivablesSection } from "@/features/invoices/CustomerReceivablesSection";
 import { TransactionRowCard } from "@/features/transactions/TransactionListSection";
 import { formatInr } from "@/lib/money";
 import { MSMED_INFORMATIONAL_NOTICE } from "@/lib/msmed";
@@ -162,7 +163,7 @@ export function CustomerDetailPage() {
               {detail.past_due_count}
             </p>
             <p className="mt-0.5 text-xs text-muted">
-              Means due date has passed; payments unlock in Stage 4
+              Sales past their due date. Invoices below show what is still owed.
             </p>
           </CardBody>
         </Card>
@@ -314,6 +315,8 @@ export function CustomerDetailPage() {
       </Card>
 
       <ContactSection customerId={detail.id} contacts={detail.contacts} />
+
+      <CustomerReceivablesSection customerId={detail.id} />
 
       <Card>
         <CardHeader

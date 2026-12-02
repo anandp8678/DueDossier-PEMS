@@ -48,3 +48,8 @@ export function formatDateTimeIn(iso: string): string {
   const get = (t: string) => parts.find((p) => p.type === t)!.value;
   return `${get("day")}-${get("month")}-${get("year")}, ${get("hour")}:${get("minute")} IST`;
 }
+
+/** Today's date in India (YYYY-MM-DD), so "today" never shifts by the viewer's time zone. */
+export function todayIstIsoDate(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+}

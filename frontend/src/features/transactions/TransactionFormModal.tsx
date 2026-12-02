@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Field, SelectInput, TextInput } from "@/components/ui/input";
 import { useAuthSession } from "@/features/auth/useAuth";
 import { useCustomers } from "@/features/customers/useCustomers";
-import { formatDateIn, formatDateTimeIn } from "@/lib/dates";
+import { formatDateIn, formatDateTimeIn, todayIstIsoDate } from "@/lib/dates";
 import { MSMED_INFORMATIONAL_NOTICE, previewPaymentTerms } from "@/lib/msmed";
 import { useCorrectTransaction, useCreateTransaction } from "./useTransactions";
 
@@ -19,10 +19,6 @@ export interface EditableTransactionShape {
   recorded_at: string;
   credit_days: number;
   terms_written: boolean;
-}
-
-function todayIstIsoDate(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
 }
 
 export function TransactionFormModal({
