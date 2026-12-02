@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.parties",
     "apps.commerce",
+    "apps.receivables",
 ]
 
 MIDDLEWARE = [
