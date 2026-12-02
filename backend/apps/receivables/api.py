@@ -23,7 +23,17 @@ from apps.receivables.invoices import (
     list_invoices_for_actor,
     record_invoice,
 )
-from apps.receivables.models import Invoice
+from apps.receivables.models import Invoice, Payment
+from apps.receivables.payments import (
+    AllocationInput,
+    allocate_payment,
+    allocated_total,
+    get_payment_for_actor,
+    list_payments_for_actor,
+    record_payment,
+    reverse_payment,
+    unapplied_of,
+)
 from apps.receivables.schemas import (
     CreditNoteIn,
     CreditNoteOut,
@@ -35,9 +45,17 @@ from apps.receivables.schemas import (
     InvoiceLineOut,
     InvoiceListOut,
     InvoiceOut,
+    PaymentAllocateIn,
+    PaymentAllocationIn,
+    PaymentAllocationOut,
+    PaymentCreateIn,
+    PaymentListOut,
+    PaymentOut,
+    PaymentReverseIn,
 )
 
 invoices_router = Router(tags=["invoices"])
+payments_router = Router(tags=["payments"])
 
 
 def _money(value: Decimal) -> str:
@@ -232,3 +250,104 @@ def add_credit_note_view(
 )
 def get_invoice_history_view(request: HttpRequest, invoice_id: UUID) -> InvoiceHistoryOut:
     return to_history_out(list_invoice_history_for_actor(get_actor(request), invoice_id))
+
+
+def _to_payment_out(p: Payment) -> PaymentOut:
+    """`p` must come from payments._payments_qs() (prefetched allocations, reversed_by_pk)."""
+    reversed_by = p.reversed_by_pk  # type: ignore[attr-defined]
+    return PaymentOut(
+        id=p.id,
+        customer_id=p.customer_id,
+        customer_name=p.customer.name,
+        kind=p.kind,  # type: ignore[arg-type]
+        amount_inr=_money(p.amount),
+        received_on=p.received_on,
+        method=p.method,
+        reference=p.reference,
+        notes=p.notes,
+        recorded_at=p.recorded_at,
+        reverses_id=p.reverses_id,
+        reversed_by_id=reversed_by,
+        allocated_inr=allocated_total(p).to_str(),
+        unapplied_inr=unapplied_of(p, reversed_=reversed_by is not None).to_str(),
+        allocations=[
+            PaymentAllocationOut(
+                invoice_id=a.invoice_id,
+                invoice_number=a.invoice.invoice_number,
+                amount_inr=_money(a.amount),
+                recorded_at=a.recorded_at,
+            )
+            for a in p.allocations.all()
+        ],
+    )
+
+
+def _allocation_inputs(rows: list[PaymentAllocationIn]) -> list[AllocationInput]:
+    return [AllocationInput(invoice_id=r.invoice_id, amount=r.amount) for r in rows]
+
+
+@payments_router.get("", response=PaymentListOut, summary="List payments and reversals")
+def list_payments_view(
+    request: HttpRequest, customer_id: UUID | None = None, q: str = ""
+) -> PaymentListOut:
+    items, _ = list_payments_for_actor(get_actor(request), customer_id=customer_id, query=q)
+    return PaymentListOut(items=[_to_payment_out(p) for p in items], total=len(items))
+
+
+@payments_router.post("", response={201: PaymentOut}, summary="Record a payment received")
+def record_payment_view(request: HttpRequest, payload: PaymentCreateIn) -> Status[PaymentOut]:
+    payment, _ = record_payment(
+        get_actor(request),
+        customer_id=payload.customer_id,
+        amount=payload.amount,
+        received_on=payload.received_on,
+        method=payload.method,
+        reference=payload.reference,
+        notes=payload.notes,
+        allocations=_allocation_inputs(payload.allocations),
+        request_id=_request_id(request),
+        ip_address=get_client_ip(request),
+    )
+    return Status(201, _to_payment_out(payment))
+
+
+@payments_router.get("/{payment_id}", response=PaymentOut, summary="Get payment detail")
+def get_payment_view(request: HttpRequest, payment_id: UUID) -> PaymentOut:
+    payment, _ = get_payment_for_actor(get_actor(request), payment_id)
+    return _to_payment_out(payment)
+
+
+@payments_router.post(
+    "/{payment_id}/allocations",
+    response=PaymentOut,
+    summary="Apply a payment's unapplied credit to invoices",
+)
+def allocate_payment_view(
+    request: HttpRequest, payment_id: UUID, payload: PaymentAllocateIn
+) -> PaymentOut:
+    payment, _ = allocate_payment(
+        get_actor(request),
+        payment_id,
+        allocations=_allocation_inputs(payload.allocations),
+        request_id=_request_id(request),
+        ip_address=get_client_ip(request),
+    )
+    return _to_payment_out(payment)
+
+
+@payments_router.post(
+    "/{payment_id}/reverse",
+    response=PaymentOut,
+    summary="Reverse a wrong payment with a matching cancelling entry",
+)
+def reverse_payment_view(
+    request: HttpRequest, payment_id: UUID, payload: PaymentReverseIn
+) -> PaymentOut:
+    payment, _ = reverse_payment(
+        get_actor(request),
+        payment_id,
+        reason=payload.reason,
+        request_id=_request_id(request),
+        ip_address=get_client_ip(request),
+    )
+    return _to_payment_out(payment)

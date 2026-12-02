@@ -118,3 +118,67 @@ class InvoiceListOut(Schema):
 class InvoiceHistoryOut(Schema):
     items: list[AuditEventOut]
     total: int
+
+
+PaymentMethodIn = Literal["bank_transfer", "upi", "cheque", "cash"]
+
+
+class PaymentAllocationIn(Schema):
+    model_config = ConfigDict(extra="forbid")
+
+    invoice_id: UUID
+    amount: StrictStr
+
+
+class PaymentCreateIn(Schema):
+    model_config = ConfigDict(extra="forbid")
+
+    customer_id: UUID
+    amount: StrictStr
+    received_on: date
+    method: PaymentMethodIn
+    reference: str = ""
+    notes: str = ""
+    allocations: list[PaymentAllocationIn] = []
+
+
+class PaymentAllocateIn(Schema):
+    model_config = ConfigDict(extra="forbid")
+
+    allocations: list[PaymentAllocationIn]
+
+
+class PaymentReverseIn(Schema):
+    model_config = ConfigDict(extra="forbid")
+
+    reason: str
+
+
+class PaymentAllocationOut(Schema):
+    invoice_id: UUID
+    invoice_number: str
+    amount_inr: str
+    recorded_at: datetime
+
+
+class PaymentOut(Schema):
+    id: UUID
+    customer_id: UUID
+    customer_name: str
+    kind: Literal["receipt", "reversal"]
+    amount_inr: str
+    received_on: date
+    method: str
+    reference: str
+    notes: str
+    recorded_at: datetime
+    reverses_id: UUID | None
+    reversed_by_id: UUID | None
+    allocated_inr: str
+    unapplied_inr: str
+    allocations: list[PaymentAllocationOut]
+
+
+class PaymentListOut(Schema):
+    items: list[PaymentOut]
+    total: int
