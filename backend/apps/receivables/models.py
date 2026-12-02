@@ -120,3 +120,88 @@ class CreditNote(BusinessScopedModel):
             models.CheckConstraint(condition=Q(amount__gt=ZERO), name="ck_cn_amount_positive"),
             models.CheckConstraint(condition=~Q(reason=""), name="ck_cn_reason_nonempty"),
         ]
+
+
+class PaymentKind(models.TextChoices):
+    RECEIPT = "receipt", "Receipt"
+    REVERSAL = "reversal", "Reversal"
+
+
+class PaymentMethod(models.TextChoices):
+    BANK_TRANSFER = "bank_transfer", "Bank transfer"
+    UPI = "upi", "UPI"
+    CHEQUE = "cheque", "Cheque"
+    CASH = "cash", "Cash"
+
+
+class PaymentManager(BusinessScopedManager["Payment"]):
+    """Typed tenant-scoped manager for Payment records."""
+
+
+class Payment(BusinessScopedModel):
+    """Money received from a customer, or a reversal cancelling an earlier receipt.
+
+    Append-only (DB trigger). Two dates: `received_on` (money arrived) and `recorded_at`
+    (entered). Any amount not allocated to invoices is customer credit.
+    """
+
+    customer = models.ForeignKey(Customer, on_delete=models.PROTECT, related_name="payments")
+    kind = models.CharField(max_length=16, choices=PaymentKind.choices)
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    received_on = models.DateField()
+    method = models.CharField(max_length=16, choices=PaymentMethod.choices)
+    reference = models.CharField(max_length=100, blank=True, default="")
+    notes = models.CharField(max_length=500, blank=True, default="")
+    reverses = models.OneToOneField(
+        "self",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="reversed_by",
+    )
+
+    objects: ClassVar[PaymentManager] = PaymentManager()
+
+    class Meta:
+        ordering = ["-received_on", "-recorded_at", "-id"]
+        indexes = [
+            models.Index(fields=["business", "-received_on"], name="idx_pay_biz_received"),
+            models.Index(fields=["business", "customer"], name="idx_pay_biz_cust"),
+        ]
+        constraints = [
+            models.CheckConstraint(condition=Q(amount__gt=ZERO), name="ck_pay_amount_positive"),
+            models.CheckConstraint(
+                condition=Q(kind__in=["receipt", "reversal"]), name="ck_pay_kind_valid"
+            ),
+            models.CheckConstraint(
+                condition=Q(method__in=["bank_transfer", "upi", "cheque", "cash"]),
+                name="ck_pay_method_valid",
+            ),
+            models.CheckConstraint(
+                condition=(Q(kind="receipt") & Q(reverses__isnull=True))
+                | (Q(kind="reversal") & Q(reverses__isnull=False)),
+                name="ck_pay_reversal_links_original",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.get_kind_display()} ₹{self.amount:.2f} on {self.received_on}"
+
+
+class PaymentAllocation(models.Model):
+    """Part of a payment applied to one invoice. Negative rows belong to reversals."""
+
+    id = models.BigAutoField(primary_key=True)
+    payment = models.ForeignKey(Payment, on_delete=models.PROTECT, related_name="allocations")
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="allocations")
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    recorded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["recorded_at", "id"]
+        constraints = [
+            models.CheckConstraint(condition=~Q(amount=ZERO), name="ck_alloc_amount_nonzero"),
+        ]
+
+    def __str__(self) -> str:
+        return f"₹{self.amount:.2f} → invoice {self.invoice_id}"
