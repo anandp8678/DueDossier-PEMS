@@ -68,6 +68,7 @@ class AgeingBucketOut(Schema):
     label: str
     amount_inr: str
     count: int
+    key: str = ""
 
 
 class OverdueItemOut(Schema):
@@ -79,11 +80,21 @@ class OverdueItemOut(Schema):
     amount_inr: str
 
 
+class TopDebtorOut(Schema):
+    customer_id: UUID
+    customer_name: str
+    balance_inr: str
+    overdue_inr: str
+
+
 class DashboardSummaryOut(Schema):
     total_owed_inr: str
     total_overdue_inr: str
     ageing_buckets: list[AgeingBucketOut]
     overdue_items: list[OverdueItemOut]
+    due_this_week_inr: str = "0.00"
+    received_last_30_days_inr: str = "0.00"
+    top_debtors: list[TopDebtorOut] = []
 
 
 class BusinessHomeOut(Schema):

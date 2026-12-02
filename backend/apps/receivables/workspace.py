@@ -2,10 +2,23 @@
 
 from __future__ import annotations
 
+from urllib.parse import quote
 from uuid import UUID
 
+from django.db.models import Q
+
+from apps.businesses.workspace import (
+    DashboardSummary,
+    SearchHit,
+    Stage3Summary,
+    register_home_provider,
+    register_search_provider,
+)
+from apps.core.domain.dates import ist_today
+from apps.core.domain.money import Money
 from apps.parties.ledger import register_customer_delete_guard
-from apps.receivables.models import Payment
+from apps.receivables.models import Invoice, Payment, PaymentKind
+from apps.receivables.overview import build_dashboard
 
 
 class ReceivablesPartyGuard:
@@ -18,9 +31,54 @@ class ReceivablesPartyGuard:
         return Payment.objects.filter(business_id=business_id, customer_id=customer_id).exists()
 
 
+class ReceivablesWorkspaceProvider:
+    """Home receivables dashboard and invoice/payment search hits."""
+
+    def get_stage3_summary(self, business_id: UUID) -> Stage3Summary | None:
+        return None  # apps.commerce provides the Stage 3 overview
+
+    def get_dashboard_summary(self, business_id: UUID) -> DashboardSummary | None:
+        return build_dashboard(business_id, ist_today())
+
+    def search_for_business(self, business_id: UUID, query: str) -> list[SearchHit]:
+        invoices = (
+            Invoice.objects.for_business(business_id)
+            .select_related("customer")
+            .filter(Q(invoice_number__icontains=query) | Q(customer__name__icontains=query))
+            .order_by("-invoice_date", "-id")[:5]
+        )
+        payments = (
+            Payment.objects.for_business(business_id)
+            .select_related("customer")
+            .filter(kind=PaymentKind.RECEIPT)
+            .filter(Q(reference__icontains=query))
+            .order_by("-received_on", "-id")[:5]
+        )
+        return [
+            SearchHit(
+                kind="invoice",
+                title=f"Invoice {inv.invoice_number} (₹{Money(inv.total).to_str()})",
+                subtitle=inv.customer.name,
+                path=f"/invoices/{inv.id}",
+            )
+            for inv in invoices
+        ] + [
+            SearchHit(
+                kind="payment",
+                title=f"Payment {p.reference} (₹{Money(p.amount).to_str()})",
+                subtitle=f"{p.customer.name} · {p.received_on.isoformat()}",
+                path=f"/payments?q={quote(p.reference)}",
+            )
+            for p in payments
+        ]
+
+
 _PARTY_GUARD = ReceivablesPartyGuard()
+_WORKSPACE_PROVIDER = ReceivablesWorkspaceProvider()
 
 
 def install_receivables_providers() -> None:
     """Register Stage 4 providers idempotently."""
     register_customer_delete_guard(_PARTY_GUARD)
+    register_home_provider(_WORKSPACE_PROVIDER)
+    register_search_provider(_WORKSPACE_PROVIDER)

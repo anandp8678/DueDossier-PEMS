@@ -17,6 +17,7 @@ from apps.businesses.schemas import (
     Stage3SummaryOut,
     Stage3TransactionItemOut,
     StageCapabilitiesOut,
+    TopDebtorOut,
     WorkspaceSearchOut,
 )
 from apps.businesses.services import get_business_for_actor, update_business_profile
@@ -73,7 +74,7 @@ def _to_home_out(summary: HomeSummary) -> BusinessHomeOut:
             total_owed_inr=summary.dashboard.total_owed_inr,
             total_overdue_inr=summary.dashboard.total_overdue_inr,
             ageing_buckets=[
-                AgeingBucketOut(label=b.label, amount_inr=b.amount_inr, count=b.count)
+                AgeingBucketOut(label=b.label, amount_inr=b.amount_inr, count=b.count, key=b.key)
                 for b in summary.dashboard.ageing_buckets
             ],
             overdue_items=[
@@ -86,6 +87,17 @@ def _to_home_out(summary: HomeSummary) -> BusinessHomeOut:
                     amount_inr=item.amount_inr,
                 )
                 for item in summary.dashboard.overdue_items
+            ],
+            due_this_week_inr=summary.dashboard.due_this_week_inr,
+            received_last_30_days_inr=summary.dashboard.received_last_30_days_inr,
+            top_debtors=[
+                TopDebtorOut(
+                    customer_id=d.customer_id,
+                    customer_name=d.customer_name,
+                    balance_inr=d.balance_inr,
+                    overdue_inr=d.overdue_inr,
+                )
+                for d in summary.dashboard.top_debtors
             ],
         )
         if summary.dashboard is not None

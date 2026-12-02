@@ -72,6 +72,7 @@ class AgeingBucket:
     label: str
     amount_inr: str
     count: int = 0
+    key: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,11 +86,22 @@ class OverdueItem:
 
 
 @dataclass(frozen=True, slots=True)
+class TopDebtor:
+    customer_id: UUID
+    customer_name: str
+    balance_inr: str
+    overdue_inr: str
+
+
+@dataclass(frozen=True, slots=True)
 class DashboardSummary:
     total_owed_inr: str
     total_overdue_inr: str
     ageing_buckets: list[AgeingBucket] = field(default_factory=list)
     overdue_items: list[OverdueItem] = field(default_factory=list)
+    due_this_week_inr: str = "0.00"
+    received_last_30_days_inr: str = "0.00"
+    top_debtors: list[TopDebtor] = field(default_factory=list)
 
 
 @dataclass(frozen=True, slots=True)

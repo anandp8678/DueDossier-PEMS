@@ -351,6 +351,179 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List invoices with live balances */
+        get: operations["apps_receivables_api_list_invoices_view"];
+        put?: never;
+        /** Record an invoice */
+        post: operations["apps_receivables_api_record_invoice_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invoices/{invoice_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get invoice detail */
+        get: operations["apps_receivables_api_get_invoice_view"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Correct invoice number, date or notes (logged in the diary) */
+        patch: operations["apps_receivables_api_correct_invoice_view"];
+        trace?: never;
+    };
+    "/api/invoices/{invoice_id}/credit-notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a credit note that reduces what is owed */
+        post: operations["apps_receivables_api_add_credit_note_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invoices/{invoice_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Invoice diary entries */
+        get: operations["apps_receivables_api_get_invoice_history_view"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List payments and reversals */
+        get: operations["apps_receivables_api_list_payments_view"];
+        put?: never;
+        /** Record a payment received */
+        post: operations["apps_receivables_api_record_payment_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments/{payment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get payment detail */
+        get: operations["apps_receivables_api_get_payment_view"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments/{payment_id}/allocations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply a payment's unapplied credit to invoices */
+        post: operations["apps_receivables_api_allocate_payment_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments/{payment_id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reverse a wrong payment with a matching cancelling entry */
+        post: operations["apps_receivables_api_reverse_payment_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/receivables/overdue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overdue invoices, most days late first */
+        get: operations["apps_receivables_api_list_overdue_view"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/receivables/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Owed, overdue and unapplied credit for the business or one customer */
+        get: operations["apps_receivables_api_get_summary_view"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -517,6 +690,11 @@ export interface components {
             amount_inr: string;
             /** Count */
             count: number;
+            /**
+             * Key
+             * @default
+             */
+            key: string;
         };
         /** BusinessHomeOut */
         BusinessHomeOut: {
@@ -541,6 +719,21 @@ export interface components {
             ageing_buckets: components["schemas"]["AgeingBucketOut"][];
             /** Overdue Items */
             overdue_items: components["schemas"]["OverdueItemOut"][];
+            /**
+             * Due This Week Inr
+             * @default 0.00
+             */
+            due_this_week_inr: string;
+            /**
+             * Received Last 30 Days Inr
+             * @default 0.00
+             */
+            received_last_30_days_inr: string;
+            /**
+             * Top Debtors
+             * @default []
+             */
+            top_debtors: components["schemas"]["TopDebtorOut"][];
         };
         /** OnboardingOut */
         OnboardingOut: {
@@ -628,6 +821,20 @@ export interface components {
             cases: boolean;
             /** Reporting */
             reporting: boolean;
+        };
+        /** TopDebtorOut */
+        TopDebtorOut: {
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /** Customer Name */
+            customer_name: string;
+            /** Balance Inr */
+            balance_inr: string;
+            /** Overdue Inr */
+            overdue_inr: string;
         };
         /** SearchHitOut */
         SearchHitOut: {
@@ -1011,6 +1218,453 @@ export interface components {
             items: components["schemas"]["AuditEventOut"][];
             /** Total */
             total: number;
+        };
+        /** InvoiceListOut */
+        InvoiceListOut: {
+            /** Items */
+            items: components["schemas"]["InvoiceOut"][];
+            /** Total */
+            total: number;
+            /** Total Balance Inr */
+            total_balance_inr: string;
+        };
+        /** InvoiceOut */
+        InvoiceOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Transaction Id
+             * Format: uuid
+             */
+            transaction_id: string;
+            /** Transaction Description */
+            transaction_description: string;
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /** Customer Name */
+            customer_name: string;
+            /** Invoice Number */
+            invoice_number: string;
+            /**
+             * Invoice Date
+             * Format: date
+             */
+            invoice_date: string;
+            /** Credit Days */
+            credit_days: number;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Notes */
+            notes: string;
+            /** Subtotal Inr */
+            subtotal_inr: string;
+            /** Tax Total Inr */
+            tax_total_inr: string;
+            /** Total Inr */
+            total_inr: string;
+            /** Credited Inr */
+            credited_inr: string;
+            /** Paid Inr */
+            paid_inr: string;
+            /** Balance Inr */
+            balance_inr: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "paid" | "part_paid" | "not_due" | "overdue";
+            /** Part Paid */
+            part_paid: boolean;
+            /** Days Late */
+            days_late: number;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** CreditNoteOut */
+        CreditNoteOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            /**
+             * Issued On
+             * Format: date
+             */
+            issued_on: string;
+            /** Amount Inr */
+            amount_inr: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+        };
+        /** InvoiceAllocationOut */
+        InvoiceAllocationOut: {
+            /**
+             * Payment Id
+             * Format: uuid
+             */
+            payment_id: string;
+            /** Payment Kind */
+            payment_kind: string;
+            /**
+             * Received On
+             * Format: date
+             */
+            received_on: string;
+            /** Method */
+            method: string;
+            /** Reference */
+            reference: string;
+            /** Amount Inr */
+            amount_inr: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+        };
+        /** InvoiceDetailOut */
+        InvoiceDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Transaction Id
+             * Format: uuid
+             */
+            transaction_id: string;
+            /** Transaction Description */
+            transaction_description: string;
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /** Customer Name */
+            customer_name: string;
+            /** Invoice Number */
+            invoice_number: string;
+            /**
+             * Invoice Date
+             * Format: date
+             */
+            invoice_date: string;
+            /** Credit Days */
+            credit_days: number;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Notes */
+            notes: string;
+            /** Subtotal Inr */
+            subtotal_inr: string;
+            /** Tax Total Inr */
+            tax_total_inr: string;
+            /** Total Inr */
+            total_inr: string;
+            /** Credited Inr */
+            credited_inr: string;
+            /** Paid Inr */
+            paid_inr: string;
+            /** Balance Inr */
+            balance_inr: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "paid" | "part_paid" | "not_due" | "overdue";
+            /** Part Paid */
+            part_paid: boolean;
+            /** Days Late */
+            days_late: number;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Lines */
+            lines: components["schemas"]["InvoiceLineOut"][];
+            /** Credit Notes */
+            credit_notes: components["schemas"]["CreditNoteOut"][];
+            /** Allocations */
+            allocations: components["schemas"]["InvoiceAllocationOut"][];
+            assessment: components["schemas"]["TermsAssessmentOut"];
+        };
+        /** InvoiceLineOut */
+        InvoiceLineOut: {
+            /** Position */
+            position: number;
+            /** Description */
+            description: string;
+            /** Quantity */
+            quantity: string;
+            /** Rate Inr */
+            rate_inr: string;
+            /** Tax Rate */
+            tax_rate: string;
+            /** Taxable Inr */
+            taxable_inr: string;
+            /** Tax Inr */
+            tax_inr: string;
+            /** Total Inr */
+            total_inr: string;
+        };
+        /** InvoiceCreateIn */
+        InvoiceCreateIn: {
+            /**
+             * Transaction Id
+             * Format: uuid
+             */
+            transaction_id: string;
+            /** Invoice Number */
+            invoice_number: string;
+            /**
+             * Invoice Date
+             * Format: date
+             */
+            invoice_date: string;
+            /** Lines */
+            lines: components["schemas"]["InvoiceLineIn"][];
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+        };
+        /** InvoiceLineIn */
+        InvoiceLineIn: {
+            /** Description */
+            description: string;
+            /** Quantity */
+            quantity: string;
+            /** Rate */
+            rate: string;
+            /**
+             * Tax Rate
+             * @default 0
+             */
+            tax_rate: string;
+        };
+        /** InvoiceCorrectIn */
+        InvoiceCorrectIn: {
+            /** Invoice Number */
+            invoice_number?: string | null;
+            /** Invoice Date */
+            invoice_date?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Correction Reason
+             * @default
+             */
+            correction_reason: string;
+        };
+        /** CreditNoteIn */
+        CreditNoteIn: {
+            /** Amount */
+            amount: string;
+            /**
+             * Issued On
+             * Format: date
+             */
+            issued_on: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Number
+             * @default
+             */
+            number: string;
+        };
+        /** InvoiceHistoryOut */
+        InvoiceHistoryOut: {
+            /** Items */
+            items: components["schemas"]["AuditEventOut"][];
+            /** Total */
+            total: number;
+        };
+        /** PaymentAllocationOut */
+        PaymentAllocationOut: {
+            /**
+             * Invoice Id
+             * Format: uuid
+             */
+            invoice_id: string;
+            /** Invoice Number */
+            invoice_number: string;
+            /** Amount Inr */
+            amount_inr: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+        };
+        /** PaymentListOut */
+        PaymentListOut: {
+            /** Items */
+            items: components["schemas"]["PaymentOut"][];
+            /** Total */
+            total: number;
+        };
+        /** PaymentOut */
+        PaymentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /** Customer Name */
+            customer_name: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "receipt" | "reversal";
+            /** Amount Inr */
+            amount_inr: string;
+            /**
+             * Received On
+             * Format: date
+             */
+            received_on: string;
+            /** Method */
+            method: string;
+            /** Reference */
+            reference: string;
+            /** Notes */
+            notes: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Reverses Id */
+            reverses_id: string | null;
+            /** Reversed By Id */
+            reversed_by_id: string | null;
+            /** Allocated Inr */
+            allocated_inr: string;
+            /** Unapplied Inr */
+            unapplied_inr: string;
+            /** Allocations */
+            allocations: components["schemas"]["PaymentAllocationOut"][];
+        };
+        /** PaymentAllocationIn */
+        PaymentAllocationIn: {
+            /**
+             * Invoice Id
+             * Format: uuid
+             */
+            invoice_id: string;
+            /** Amount */
+            amount: string;
+        };
+        /** PaymentCreateIn */
+        PaymentCreateIn: {
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /** Amount */
+            amount: string;
+            /**
+             * Received On
+             * Format: date
+             */
+            received_on: string;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "bank_transfer" | "upi" | "cheque" | "cash";
+            /**
+             * Reference
+             * @default
+             */
+            reference: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /**
+             * Allocations
+             * @default []
+             */
+            allocations: components["schemas"]["PaymentAllocationIn"][];
+        };
+        /** PaymentAllocateIn */
+        PaymentAllocateIn: {
+            /** Allocations */
+            allocations: components["schemas"]["PaymentAllocationIn"][];
+        };
+        /** PaymentReverseIn */
+        PaymentReverseIn: {
+            /** Reason */
+            reason: string;
+        };
+        /** OverdueListOut */
+        OverdueListOut: {
+            /** Items */
+            items: components["schemas"]["InvoiceOut"][];
+            /** Total */
+            total: number;
+            /** Total Overdue Inr */
+            total_overdue_inr: string;
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+        };
+        /** ReceivablesSummaryOut */
+        ReceivablesSummaryOut: {
+            /** Owed Inr */
+            owed_inr: string;
+            /** Overdue Inr */
+            overdue_inr: string;
+            /** Credit Inr */
+            credit_inr: string;
         };
     };
     responses: never;
@@ -1635,6 +2289,317 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TransactionHistoryOut"];
+                };
+            };
+        };
+    };
+    apps_receivables_api_list_invoices_view: {
+        parameters: {
+            query?: {
+                customer_id?: string | null;
+                status?: ("open" | "paid" | "part_paid" | "not_due" | "overdue") | null;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceListOut"];
+                };
+            };
+        };
+    };
+    apps_receivables_api_record_invoice_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceDetailOut"];
+                };
+            };
+        };
+    };
+    apps_receivables_api_get_invoice_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceDetailOut"];
+                };
+            };
+        };
+    };
+    apps_receivables_api_correct_invoice_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceCorrectIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceDetailOut"];
+                };
+            };
+        };
+    };
+    apps_receivables_api_add_credit_note_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditNoteIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceDetailOut"];
+                };
+            };
+        };
+    };
+    apps_receivables_api_get_invoice_history_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceHistoryOut"];
+                };
+            };
+        };
+    };
+    apps_receivables_api_list_payments_view: {
+        parameters: {
+            query?: {
+                customer_id?: string | null;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentListOut"];
+                };
+            };
+        };
+    };
+    apps_receivables_api_record_payment_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOut"];
+                };
+            };
+        };
+    };
+    apps_receivables_api_get_payment_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOut"];
+                };
+            };
+        };
+    };
+    apps_receivables_api_allocate_payment_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentAllocateIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOut"];
+                };
+            };
+        };
+    };
+    apps_receivables_api_reverse_payment_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentReverseIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOut"];
+                };
+            };
+        };
+    };
+    apps_receivables_api_list_overdue_view: {
+        parameters: {
+            query?: {
+                customer_id?: string | null;
+                bucket?: ("1_30" | "31_60" | "61_90" | "90_plus") | null;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverdueListOut"];
+                };
+            };
+        };
+    };
+    apps_receivables_api_get_summary_view: {
+        parameters: {
+            query?: {
+                customer_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivablesSummaryOut"];
                 };
             };
         };
