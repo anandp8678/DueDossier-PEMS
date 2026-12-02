@@ -1,8 +1,11 @@
 from datetime import datetime
+from typing import Self
 from uuid import UUID
 
 from ninja import Schema
 from pydantic import ConfigDict
+
+from apps.core.domain.msmed import PaymentTermsAssessment
 
 
 class ContactIn(Schema):
@@ -72,6 +75,23 @@ class TermsAssessmentOut(Schema):
     days_past_due: int
     is_past_legal_limit: bool
     notice: str
+
+    @classmethod
+    def from_assessment(cls, a: PaymentTermsAssessment) -> Self:
+        return cls(
+            credit_days=a.credit_days,
+            terms_written=a.terms_written,
+            agreed_due_date=a.agreed_due_date.isoformat(),
+            msmed_applies=a.msmed_applies,
+            legal_cap_days=a.legal_cap_days,
+            legal_limit_date=a.legal_limit_date.isoformat() if a.legal_limit_date else None,
+            exceeds_legal_cap=a.exceeds_legal_cap,
+            days_over_cap=a.days_over_cap,
+            is_past_due=a.is_past_due,
+            days_past_due=a.days_past_due,
+            is_past_legal_limit=a.is_past_legal_limit,
+            notice=a.notice,
+        )
 
 
 class CustomerTransactionSummaryOut(Schema):

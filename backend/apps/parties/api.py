@@ -86,24 +86,7 @@ def _to_customer_detail_out(
             credit_days=tx.credit_days,
             terms_written=tx.terms_written,
             due_date=tx.due_date,
-            assessment=TermsAssessmentOut(
-                credit_days=tx.assessment.credit_days,
-                terms_written=tx.assessment.terms_written,
-                agreed_due_date=tx.assessment.agreed_due_date.isoformat(),
-                msmed_applies=tx.assessment.msmed_applies,
-                legal_cap_days=tx.assessment.legal_cap_days,
-                legal_limit_date=(
-                    tx.assessment.legal_limit_date.isoformat()
-                    if tx.assessment.legal_limit_date
-                    else None
-                ),
-                exceeds_legal_cap=tx.assessment.exceeds_legal_cap,
-                days_over_cap=tx.assessment.days_over_cap,
-                is_past_due=tx.assessment.is_past_due,
-                days_past_due=tx.assessment.days_past_due,
-                is_past_legal_limit=tx.assessment.is_past_legal_limit,
-                notice=tx.assessment.notice,
-            ),
+            assessment=TermsAssessmentOut.from_assessment(tx.assessment),
         )
         for tx in summary.transactions
     ]

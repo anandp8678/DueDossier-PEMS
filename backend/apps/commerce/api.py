@@ -51,22 +51,7 @@ def _to_transaction_out(
         credit_days=tx.credit_days,
         terms_written=tx.terms_written,
         due_date=tx.due_date,
-        assessment=TermsAssessmentOut(
-            credit_days=assess.credit_days,
-            terms_written=assess.terms_written,
-            agreed_due_date=assess.agreed_due_date.isoformat(),
-            msmed_applies=assess.msmed_applies,
-            legal_cap_days=assess.legal_cap_days,
-            legal_limit_date=(
-                assess.legal_limit_date.isoformat() if assess.legal_limit_date else None
-            ),
-            exceeds_legal_cap=assess.exceeds_legal_cap,
-            days_over_cap=assess.days_over_cap,
-            is_past_due=assess.is_past_due,
-            days_past_due=assess.days_past_due,
-            is_past_legal_limit=assess.is_past_legal_limit,
-            notice=assess.notice,
-        ),
+        assessment=TermsAssessmentOut.from_assessment(assess),
     )
 
 
