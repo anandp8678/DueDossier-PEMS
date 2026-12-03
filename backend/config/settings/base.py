@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     "apps.parties",
     "apps.commerce",
     "apps.receivables",
+    "apps.evidence",
 ]
 
 MIDDLEWARE = [
@@ -81,8 +82,9 @@ if FRONTEND_DIST.is_dir():
     WHITENOISE_ROOT = FRONTEND_DIST
     WHITENOISE_INDEX_FILE = False  # SPA index served by our view (adds headers)
 
-# Private evidence storage (used from Stage 4); never under a public path.
+# Private evidence storage (used from Stage 5); never under a public path.
 PRIVATE_STORAGE_ROOT = Path(env.get_str("PRIVATE_STORAGE_ROOT", str(BASE_DIR / "var" / "private")))
+EVIDENCE_MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 
 # Sessions / CSRF
 SESSION_COOKIE_HTTPONLY = True
