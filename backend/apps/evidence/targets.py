@@ -2,46 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Protocol
 from uuid import UUID
 
+from apps.businesses.workspace import EvidenceTargetInfo, resolve_registered_evidence_target
 from apps.core.domain.evidence import validate_target_type
 from apps.parties.models import Customer
-
-
-@dataclass(frozen=True, slots=True)
-class EvidenceTargetInfo:
-    """Display metadata for a linked business record within the same tenant."""
-
-    target_type: str
-    target_id: UUID
-    label: str
-    path: str
-
-
-class EvidenceTargetResolver(Protocol):
-    """Contract implemented by higher/sibling modules (commerce, receivables) at startup."""
-
-    def supports(self, target_type: str) -> bool: ...
-
-    def resolve_target(
-        self, business_id: UUID, target_type: str, target_id: UUID
-    ) -> EvidenceTargetInfo | None: ...
-
-
-_target_resolvers: list[EvidenceTargetResolver] = []
-
-
-def register_target_resolver(resolver: EvidenceTargetResolver) -> None:
-    """Register an EvidenceTargetResolver idempotently."""
-    if resolver not in _target_resolvers:
-        _target_resolvers.append(resolver)
-
-
-def clear_target_resolvers() -> None:
-    """Clear registered target resolvers (intended for isolated unit tests)."""
-    _target_resolvers.clear()
 
 
 def resolve_target(
@@ -66,8 +31,4 @@ def resolve_target(
             label=customer.name,
             path=f"/customers/{customer.id}",
         )
-
-    for resolver in _target_resolvers:
-        if resolver.supports(normalized):
-            return resolver.resolve_target(business_id, normalized, target_id)
-    return None
+    return resolve_registered_evidence_target(business_id, normalized, target_id)

@@ -8,10 +8,12 @@ from django.db.models import Q
 
 from apps.businesses.workspace import (
     DashboardSummary,
+    EvidenceTargetInfo,
     SearchHit,
     Stage3CustomerPreview,
     Stage3Summary,
     Stage3TransactionDue,
+    register_evidence_target_resolver,
     register_home_provider,
     register_search_provider,
 )
@@ -178,8 +180,34 @@ class CommercePartyLedgerProvider:
         )
 
 
+class CommerceEvidenceTargetResolver:
+    """Resolves transaction links cleanly for apps.evidence."""
+
+    def supports_evidence_target(self, target_type: str) -> bool:
+        return target_type == "transaction"
+
+    def resolve_evidence_target(
+        self, business_id: UUID, target_type: str, target_id: UUID
+    ) -> EvidenceTargetInfo | None:
+        tx = (
+            SaleTransaction.objects.for_business(business_id)
+            .filter(id=target_id)
+            .only("id", "customer_id", "description", "amount")
+            .first()
+        )
+        if tx is None:
+            return None
+        return EvidenceTargetInfo(
+            target_type="transaction",
+            target_id=tx.id,
+            label=f"{tx.description} (₹{Money(tx.amount).to_str()})",
+            path=f"/customers/{tx.customer_id}",
+        )
+
+
 _WORKSPACE_PROVIDER = CommerceWorkspaceProvider()
 _LEDGER_PROVIDER = CommercePartyLedgerProvider()
+_EVIDENCE_RESOLVER = CommerceEvidenceTargetResolver()
 
 
 def install_commerce_providers() -> None:
@@ -188,3 +216,4 @@ def install_commerce_providers() -> None:
     register_search_provider(_WORKSPACE_PROVIDER)
     register_customer_delete_guard(_LEDGER_PROVIDER)
     register_customer_summary_provider(_LEDGER_PROVIDER)
+    register_evidence_target_resolver(_EVIDENCE_RESOLVER)

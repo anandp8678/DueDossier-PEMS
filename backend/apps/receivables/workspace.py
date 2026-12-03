@@ -9,8 +9,10 @@ from django.db.models import Q
 
 from apps.businesses.workspace import (
     DashboardSummary,
+    EvidenceTargetInfo,
     SearchHit,
     Stage3Summary,
+    register_evidence_target_resolver,
     register_home_provider,
     register_search_provider,
 )
@@ -77,8 +79,55 @@ _PARTY_GUARD = ReceivablesPartyGuard()
 _WORKSPACE_PROVIDER = ReceivablesWorkspaceProvider()
 
 
+class ReceivablesEvidenceTargetResolver:
+    """Resolves invoice and payment links cleanly for apps.evidence."""
+
+    def supports_evidence_target(self, target_type: str) -> bool:
+        return target_type in ("invoice", "payment")
+
+    def resolve_evidence_target(
+        self, business_id: UUID, target_type: str, target_id: UUID
+    ) -> EvidenceTargetInfo | None:
+        if target_type == "invoice":
+            inv = (
+                Invoice.objects.for_business(business_id)
+                .filter(id=target_id)
+                .only("id", "invoice_number", "total")
+                .first()
+            )
+            if inv is None:
+                return None
+            return EvidenceTargetInfo(
+                target_type="invoice",
+                target_id=inv.id,
+                label=f"Invoice {inv.invoice_number} (₹{Money(inv.total).to_str()})",
+                path=f"/invoices/{inv.id}",
+            )
+        if target_type == "payment":
+            pay = (
+                Payment.objects.for_business(business_id)
+                .select_related("customer")
+                .filter(id=target_id)
+                .first()
+            )
+            if pay is None:
+                return None
+            ref = f" · {pay.reference}" if pay.reference else ""
+            return EvidenceTargetInfo(
+                target_type="payment",
+                target_id=pay.id,
+                label=f"{pay.get_kind_display()} ₹{Money(pay.amount).to_str()}{ref}",
+                path="/payments",
+            )
+        return None
+
+
+_EVIDENCE_RESOLVER = ReceivablesEvidenceTargetResolver()
+
+
 def install_receivables_providers() -> None:
     """Register Stage 4 providers idempotently."""
     register_customer_delete_guard(_PARTY_GUARD)
     register_home_provider(_WORKSPACE_PROVIDER)
     register_search_provider(_WORKSPACE_PROVIDER)
+    register_evidence_target_resolver(_EVIDENCE_RESOLVER)

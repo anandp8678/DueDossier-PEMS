@@ -122,6 +122,16 @@ class SearchHit:
     path: str
 
 
+@dataclass(frozen=True, slots=True)
+class EvidenceTargetInfo:
+    """Display metadata for a linkable record belonging strictly to one business."""
+
+    target_type: str
+    target_id: UUID
+    label: str
+    path: str
+
+
 class HomeDataProvider(Protocol):
     """Contract implemented by Stage 3/4 modules to contribute home workspace metrics."""
 
@@ -136,8 +146,19 @@ class SearchDataProvider(Protocol):
     def search_for_business(self, business_id: UUID, query: str) -> list[SearchHit]: ...
 
 
+class EvidenceTargetResolver(Protocol):
+    """Contract implemented by Stage 3/4 modules to validate and label evidence links."""
+
+    def supports_evidence_target(self, target_type: str) -> bool: ...
+
+    def resolve_evidence_target(
+        self, business_id: UUID, target_type: str, target_id: UUID
+    ) -> EvidenceTargetInfo | None: ...
+
+
 _home_providers: list[HomeDataProvider] = []
 _search_providers: list[SearchDataProvider] = []
+_evidence_target_resolvers: list[EvidenceTargetResolver] = []
 
 
 def register_home_provider(provider: HomeDataProvider) -> None:
@@ -152,10 +173,27 @@ def register_search_provider(provider: SearchDataProvider) -> None:
         _search_providers.append(provider)
 
 
+def register_evidence_target_resolver(resolver: EvidenceTargetResolver) -> None:
+    """Register a Stage 3+ target resolver for evidence links (idempotent per instance)."""
+    if resolver not in _evidence_target_resolvers:
+        _evidence_target_resolvers.append(resolver)
+
+
+def resolve_registered_evidence_target(
+    business_id: UUID, target_type: str, target_id: UUID
+) -> EvidenceTargetInfo | None:
+    """Resolve a target record via registered Stage 3/4 resolvers."""
+    for resolver in _evidence_target_resolvers:
+        if resolver.supports_evidence_target(target_type):
+            return resolver.resolve_evidence_target(business_id, target_type, target_id)
+    return None
+
+
 def clear_workspace_providers() -> None:
     """Clear registered workspace providers (intended for isolated tests)."""
     _home_providers.clear()
     _search_providers.clear()
+    _evidence_target_resolvers.clear()
 
 
 def get_stage_capabilities() -> StageCapabilities:
