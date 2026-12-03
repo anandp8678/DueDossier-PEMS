@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Field, TextInput } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
+import { EntityEvidenceSection } from "@/features/evidence/EntityEvidenceSection";
 import {
   type EditableTransactionShape,
   TransactionFormModal,
@@ -315,6 +316,12 @@ export function CustomerDetailPage() {
       </Card>
 
       <ContactSection customerId={detail.id} contacts={detail.contacts} />
+
+      <EntityEvidenceSection
+        targetType="customer"
+        targetId={detail.id}
+        targetLabel={detail.name}
+      />
 
       <CustomerReceivablesSection customerId={detail.id} />
 

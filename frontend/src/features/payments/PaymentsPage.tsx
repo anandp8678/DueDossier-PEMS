@@ -7,6 +7,7 @@ import { Field, SelectInput, TextInput } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { PageHeader } from "@/components/ui/page-header";
 import { useCustomers } from "@/features/customers/useCustomers";
+import { EntityEvidenceModal } from "@/features/evidence/EntityEvidenceSection";
 import type { Payment } from "@/features/receivables/api";
 import { methodLabel, mutationErrors } from "@/features/receivables/shared";
 import {
@@ -127,10 +128,12 @@ function PaymentRow({
   payment,
   onApply,
   onReverse,
+  onEvidence,
 }: {
   payment: Payment;
   onApply: () => void;
   onReverse: () => void;
+  onEvidence: () => void;
 }) {
   const isReversal = payment.kind === "reversal";
   const reversed = payment.reversed_by_id !== null;
@@ -178,18 +181,21 @@ function PaymentRow({
           ))}
         </p>
       )}
-      {!isReversal && !reversed && (
-        <div className="flex gap-4 text-sm">
-          {hasCredit && (
-            <button type="button" className="font-medium text-brand hover:underline" onClick={onApply}>
-              Apply credit
-            </button>
-          )}
+      <div className="flex flex-wrap gap-4 text-sm">
+        <button type="button" className="font-medium text-brand hover:underline" onClick={onEvidence}>
+          Evidence
+        </button>
+        {!isReversal && !reversed && hasCredit && (
+          <button type="button" className="font-medium text-brand hover:underline" onClick={onApply}>
+            Apply credit
+          </button>
+        )}
+        {!isReversal && !reversed && (
           <button type="button" className="font-medium text-red-800 hover:underline" onClick={onReverse}>
             Reverse
           </button>
-        </div>
-      )}
+        )}
+      </div>
     </li>
   );
 }
@@ -201,6 +207,7 @@ export function PaymentsPage() {
   const [createOpen, setCreateOpen] = useState(() => searchParams.get("new") === "1");
   const [applying, setApplying] = useState<Payment | null>(null);
   const [reversing, setReversing] = useState<Payment | null>(null);
+  const [evidenceFor, setEvidenceFor] = useState<Payment | null>(null);
 
   const customers = useCustomers("", false);
   const payments = usePayments({ customerId: customerId || undefined, query });
@@ -274,6 +281,7 @@ export function PaymentsPage() {
                   payment={p}
                   onApply={() => setApplying(p)}
                   onReverse={() => setReversing(p)}
+                  onEvidence={() => setEvidenceFor(p)}
                 />
               ))}
             </ul>
@@ -284,6 +292,15 @@ export function PaymentsPage() {
       <PaymentFormModal open={createOpen || searchParams.get("new") === "1"} onClose={closeCreate} />
       {applying && <ApplyCreditModal payment={applying} onClose={() => setApplying(null)} />}
       {reversing && <ReverseModal payment={reversing} onClose={() => setReversing(null)} />}
+      {evidenceFor && (
+        <EntityEvidenceModal
+          open
+          onClose={() => setEvidenceFor(null)}
+          targetType="payment"
+          targetId={evidenceFor.id}
+          targetLabel={`Payment ${formatInr(evidenceFor.amount_inr)} from ${evidenceFor.customer_name}`}
+        />
+      )}
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Field, TextInput } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { PageHeader } from "@/components/ui/page-header";
+import { EntityEvidenceSection } from "@/features/evidence/EntityEvidenceSection";
 import { PaymentFormModal } from "@/features/payments/PaymentFormModal";
 import type { InvoiceDetail } from "@/features/receivables/api";
 import { AMOUNT_RE, StatusBadge, methodLabel, mutationErrors } from "@/features/receivables/shared";
@@ -276,6 +277,13 @@ export function InvoiceDetailPage() {
           )}
         </CardBody>
       </Card>
+
+      <EntityEvidenceSection
+        targetType="invoice"
+        targetId={inv.id}
+        targetLabel={`Invoice ${inv.invoice_number}`}
+        showUploadByDefault
+      />
 
       <Card>
         <CardBody className="space-y-3">

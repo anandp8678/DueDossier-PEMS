@@ -105,6 +105,31 @@ export function useUnlinkEvidence(evidenceId: string) {
   });
 }
 
+export function useUnlinkAnyEvidence() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ evidenceId, linkId }: { evidenceId: string; linkId: string }) =>
+      unlinkEvidence(evidenceId, linkId),
+    onSuccess: (_res, vars) => invalidateEvidenceCaches(qc, vars.evidenceId),
+  });
+}
+
+export function useLinkAnyEvidence() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      evidenceId,
+      targetType,
+      targetId,
+    }: {
+      evidenceId: string;
+      targetType: EvidenceTargetTypeSlug;
+      targetId: string;
+    }) => linkEvidence(evidenceId, targetType, targetId),
+    onSuccess: (_res, vars) => invalidateEvidenceCaches(qc, vars.evidenceId),
+  });
+}
+
 export function useRemoveEvidence(evidenceId: string) {
   const qc = useQueryClient();
   return useMutation({
