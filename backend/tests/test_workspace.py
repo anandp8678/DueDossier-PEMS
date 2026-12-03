@@ -15,6 +15,7 @@ from apps.core.context import ActorContext
 def _reset_workspace_providers():
     saved_home = list(workspace._home_providers)
     saved_search = list(workspace._search_providers)
+    saved_resolvers = list(workspace._evidence_target_resolvers)
     workspace.clear_workspace_providers()
     yield
     workspace.clear_workspace_providers()
@@ -22,6 +23,8 @@ def _reset_workspace_providers():
         workspace.register_home_provider(p)
     for p in saved_search:
         workspace.register_search_provider(p)
+    for r in saved_resolvers:
+        workspace.register_evidence_target_resolver(r)
 
 
 def test_stage_capabilities_reflect_installed_apps():
@@ -30,7 +33,7 @@ def test_stage_capabilities_reflect_installed_apps():
         parties=True,
         commerce=True,
         receivables=True,
-        evidence=False,
+        evidence=True,
         cases=False,
         reporting=False,
     )
