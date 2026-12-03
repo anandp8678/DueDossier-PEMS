@@ -524,6 +524,160 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List evidence items for own business */
+        get: operations["apps_evidence_api_list_evidence_view"];
+        put?: never;
+        /** Upload and fingerprint an evidence file */
+        post: operations["apps_evidence_api_upload_evidence_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evidence/{evidence_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get single evidence item details */
+        get: operations["apps_evidence_api_get_evidence_view"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evidence/{evidence_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List chain-of-custody audit trail for an evidence item */
+        get: operations["apps_evidence_api_evidence_history_view"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evidence/{evidence_id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recompute SHA-256 on disk and verify file integrity */
+        post: operations["apps_evidence_api_verify_evidence_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evidence/{evidence_id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Serve verified private evidence file to owner */
+        get: operations["apps_evidence_api_evidence_content_view"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evidence/{evidence_id}/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Link evidence to a record */
+        post: operations["apps_evidence_api_link_evidence_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evidence/{evidence_id}/links/{link_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a link while preserving the evidence file and audit trail */
+        delete: operations["apps_evidence_api_unlink_evidence_view"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evidence/{evidence_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark an evidence item removed without erasing its stored bytes or history */
+        post: operations["apps_evidence_api_remove_evidence_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evidence/{evidence_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore a previously marked-removed evidence item */
+        post: operations["apps_evidence_api_restore_evidence_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1666,6 +1820,189 @@ export interface components {
             /** Credit Inr */
             credit_inr: string;
         };
+        /** EvidenceDerivedSummaryOut */
+        EvidenceDerivedSummaryOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Sha256 */
+            sha256: string;
+            /** Short Sha256 */
+            short_sha256: string;
+            /** Derivation Note */
+            derivation_note: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Removed At */
+            removed_at: string | null;
+        };
+        /** EvidenceItemOut */
+        EvidenceItemOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Evidence Type */
+            evidence_type: string;
+            /** Original Filename */
+            original_filename: string;
+            /** Detected Mime */
+            detected_mime: string;
+            /** Byte Size */
+            byte_size: number;
+            /** Sha256 */
+            sha256: string;
+            /** Short Sha256 */
+            short_sha256: string;
+            /**
+             * Document Date
+             * Format: date
+             */
+            document_date: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Notes */
+            notes: string;
+            /** Can Preview Inline */
+            can_preview_inline: boolean;
+            /** Derived From Id */
+            derived_from_id: string | null;
+            /** Derived From Title */
+            derived_from_title: string;
+            /** Derivation Note */
+            derivation_note: string;
+            /** Derived Versions */
+            derived_versions: components["schemas"]["EvidenceDerivedSummaryOut"][];
+            /** Last Verified At */
+            last_verified_at: string | null;
+            /** Last Verified Ok */
+            last_verified_ok: boolean | null;
+            /** Removed At */
+            removed_at: string | null;
+            /** Removed By Email */
+            removed_by_email: string;
+            /** Removal Reason */
+            removal_reason: string;
+            /** Reused Blob */
+            reused_blob: boolean;
+            /** Integrity Notice */
+            integrity_notice: string;
+            /** Links */
+            links: components["schemas"]["EvidenceLinkOut"][];
+        };
+        /** EvidenceLinkOut */
+        EvidenceLinkOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Target Type */
+            target_type: string;
+            /**
+             * Target Id
+             * Format: uuid
+             */
+            target_id: string;
+            /** Target Label */
+            target_label: string;
+            /** Target Path */
+            target_path: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+        };
+        /** EvidenceListOut */
+        EvidenceListOut: {
+            /** Items */
+            items: components["schemas"]["EvidenceItemOut"][];
+            /** Total */
+            total: number;
+        };
+        /** EvidenceHistoryItemOut */
+        EvidenceHistoryItemOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Action */
+            action: string;
+            /** Summary */
+            summary: string;
+            /** Actor Email */
+            actor_email: string;
+            /** Changes */
+            changes: {
+                [key: string]: unknown;
+            };
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+        };
+        /** EvidenceHistoryOut */
+        EvidenceHistoryOut: {
+            /** Items */
+            items: components["schemas"]["EvidenceHistoryItemOut"][];
+            /** Total */
+            total: number;
+        };
+        /** EvidenceVerifyOut */
+        EvidenceVerifyOut: {
+            item: components["schemas"]["EvidenceItemOut"];
+            /** Verified */
+            verified: boolean;
+            /** Expected Sha256 */
+            expected_sha256: string;
+            /** Computed Sha256 */
+            computed_sha256: string | null;
+            /**
+             * Verified At
+             * Format: date-time
+             */
+            verified_at: string;
+            /** Integrity Notice */
+            integrity_notice: string;
+        };
+        /** EvidenceLinkIn */
+        EvidenceLinkIn: {
+            /** Target Type */
+            target_type: string;
+            /**
+             * Target Id
+             * Format: uuid
+             */
+            target_id: string;
+        };
+        /** EvidenceRemoveIn */
+        EvidenceRemoveIn: {
+            /** Reason */
+            reason: string;
+            /** Confirm Removed */
+            confirm_removed: boolean;
+        };
     };
     responses: never;
     parameters: never;
@@ -2600,6 +2937,278 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReceivablesSummaryOut"];
+                };
+            };
+        };
+    };
+    apps_evidence_api_list_evidence_view: {
+        parameters: {
+            query?: {
+                q?: string;
+                evidence_type?: string;
+                target_type?: string;
+                target_id?: string | null;
+                include_removed?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceListOut"];
+                };
+            };
+        };
+    };
+    apps_evidence_api_upload_evidence_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * File
+                     * Format: binary
+                     */
+                    file: string;
+                    /**
+                     * Title
+                     * @default
+                     */
+                    title?: string;
+                    /**
+                     * Evidence Type
+                     * @default other
+                     */
+                    evidence_type?: string;
+                    /** Document Date */
+                    document_date?: string | null;
+                    /**
+                     * Notes
+                     * @default
+                     */
+                    notes?: string;
+                    /**
+                     * Target Type
+                     * @default
+                     */
+                    target_type?: string;
+                    /** Target Id */
+                    target_id?: string | null;
+                    /** Derived From Id */
+                    derived_from_id?: string | null;
+                    /**
+                     * Derivation Note
+                     * @default
+                     */
+                    derivation_note?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceItemOut"];
+                };
+            };
+        };
+    };
+    apps_evidence_api_get_evidence_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evidence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceItemOut"];
+                };
+            };
+        };
+    };
+    apps_evidence_api_evidence_history_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evidence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceHistoryOut"];
+                };
+            };
+        };
+    };
+    apps_evidence_api_verify_evidence_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evidence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceVerifyOut"];
+                };
+            };
+        };
+    };
+    apps_evidence_api_evidence_content_view: {
+        parameters: {
+            query?: {
+                disposition?: string;
+            };
+            header?: never;
+            path: {
+                evidence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apps_evidence_api_link_evidence_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evidence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvidenceLinkIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceItemOut"];
+                };
+            };
+        };
+    };
+    apps_evidence_api_unlink_evidence_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evidence_id: string;
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceItemOut"];
+                };
+            };
+        };
+    };
+    apps_evidence_api_remove_evidence_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evidence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvidenceRemoveIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceItemOut"];
+                };
+            };
+        };
+    };
+    apps_evidence_api_restore_evidence_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evidence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceItemOut"];
                 };
             };
         };

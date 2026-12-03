@@ -12,6 +12,7 @@ from apps.businesses.api import router as business_router
 from apps.commerce.api import router as transactions_router
 from apps.core.api import router as core_router
 from apps.core.domain.errors import DomainError
+from apps.evidence.api import router as evidence_router
 from apps.parties.api import router as customers_router
 from apps.receivables.api import invoices_router, payments_router, receivables_router
 
@@ -26,6 +27,7 @@ api.add_router("/transactions", transactions_router, auth=SessionAuth())
 api.add_router("/invoices", invoices_router, auth=SessionAuth())
 api.add_router("/payments", payments_router, auth=SessionAuth())
 api.add_router("/receivables", receivables_router, auth=SessionAuth())
+api.add_router("/evidence", evidence_router, auth=SessionAuth())
 
 
 def _err(
