@@ -97,4 +97,17 @@ describe("api CSRF handling", () => {
     ).rejects.toBeInstanceOf(ApiError);
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
+
+  it("omits Content-Type header for FormData uploads while sending X-CSRFToken", async () => {
+    document.cookie = `csrftoken=${VALID_TOK_1}`;
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResp({ id: "ev-1" }, 201));
+    const form = new FormData();
+    form.append("title", "Signed PO");
+
+    const out = await api<{ id: string }>("/evidence", { method: "POST", body: form });
+    expect(out.id).toBe("ev-1");
+    const headers = fetchSpy.mock.calls[0][1]?.headers as Headers;
+    expect(headers.get("X-CSRFToken")).toBe(VALID_TOK_1);
+    expect(headers.has("Content-Type")).toBe(false);
+  });
 });
