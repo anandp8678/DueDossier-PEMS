@@ -33,7 +33,10 @@ async function requestApi<T>(path: string, init: RequestInit, retried: boolean):
     await ensureCsrf();
     const token = csrfToken();
     if (token) headers.set("X-CSRFToken", token);
-    if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+    const isFormData = typeof FormData !== "undefined" && init.body instanceof FormData;
+    if (init.body && !isFormData && !headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
   }
   const res = await fetch(`/api${path}`, { ...init, headers, credentials: "same-origin" });
   if (!res.ok) {
@@ -41,7 +44,12 @@ async function requestApi<T>(path: string, init: RequestInit, retried: boolean):
     try {
       body = ((await res.json()) as ApiErrorBody).error;
     } catch {
-      body = { code: "unknown", message: res.statusText, details: {}, request_id: "-" };
+      body = {
+        code: res.status === 413 ? "payload_too_large" : "unknown",
+        message: res.status === 413 ? "File is too large for upload." : res.statusText,
+        details: {},
+        request_id: "-",
+      };
     }
     if (
       !retried &&
