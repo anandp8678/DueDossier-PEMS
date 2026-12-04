@@ -65,6 +65,32 @@ export const SETTINGS_NAV_ITEM: NavItem = {
   to: "/settings",
 };
 
+export interface NavSectionGroup {
+  id: "overview" | "ledger" | "dossier";
+  label: string;
+  itemIds: readonly NavIconId[];
+}
+
+export const NAV_SECTION_GROUPS: readonly NavSectionGroup[] = [
+  { id: "overview", label: "Overview", itemIds: ["home", "overdue"] },
+  {
+    id: "ledger",
+    label: "Ledger",
+    itemIds: ["customers", "transactions", "invoices", "payments"],
+  },
+  { id: "dossier", label: "Dossier", itemIds: ["evidence", "cases", "reports"] },
+];
+
+export function getBusinessInitials(name: string): string {
+  const parts = name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return "DD";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+}
+
 export interface QuickAddAction {
   id: "new_customer" | "new_transaction" | "record_payment" | "business_details";
   label: string;

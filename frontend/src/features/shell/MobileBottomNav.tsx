@@ -49,22 +49,22 @@ export function MobileBottomNav({
           <div
             aria-hidden="true"
             onClick={() => setSheet(null)}
-            className="fixed inset-0 bg-ink/30"
+            className="fixed inset-0 bg-[#09132b]/65 backdrop-blur-xs"
           />
           <div
             role="dialog"
             aria-modal="true"
             aria-label={sheet === "add" ? "Quick add actions" : "More navigation"}
-            className="fixed inset-x-0 bottom-16 z-50 max-h-[70vh] overflow-y-auto rounded-t-xl border-t border-slate-200 bg-white p-4 shadow-xl"
+            className="fixed inset-x-0 bottom-16 z-50 max-h-[70vh] overflow-y-auto rounded-t-3xl border-t border-white/15 bg-[#0e1936]/98 p-4 text-slate-100 shadow-2xl backdrop-blur-xl"
           >
             {sheet === "add" ? (
               <div className="space-y-2">
                 <div className="flex items-center justify-between pb-1">
-                  <h2 className="text-base font-semibold text-ink">Quick add</h2>
+                  <h2 className="text-base font-semibold text-white">Quick add</h2>
                   <button
                     type="button"
                     onClick={() => setSheet(null)}
-                    className="rounded px-2 py-1 text-sm text-muted hover:bg-slate-100"
+                    className="rounded-lg px-2.5 py-1 text-sm text-slate-300 hover:bg-white/10"
                   >
                     Close
                   </button>
@@ -75,14 +75,14 @@ export function MobileBottomNav({
                     return (
                       <div
                         key={action.id}
-                        className="flex items-center justify-between rounded-md border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-sm opacity-75"
+                        className="flex items-center justify-between rounded-xl border border-white/8 bg-white/5 px-3.5 py-2.5 text-sm opacity-75"
                       >
                         <div>
-                          <p className="font-medium text-ink">{action.label}</p>
-                          <p className="text-xs text-muted">{action.description}</p>
+                          <p className="font-medium text-slate-200">{action.label}</p>
+                          <p className="text-xs text-slate-400">{action.description}</p>
                         </div>
                         {action.upcomingLabel && (
-                          <span className="rounded bg-white px-2 py-0.5 text-xs font-medium text-muted">
+                          <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs font-medium text-slate-300">
                             {action.upcomingLabel}
                           </span>
                         )}
@@ -97,25 +97,25 @@ export function MobileBottomNav({
                         setSheet(null);
                         navigate(action.to);
                       }}
-                      className="block w-full rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-left hover:bg-slate-50"
+                      className="block w-full rounded-xl border border-white/12 bg-white/8 px-3.5 py-2.5 text-left hover:bg-white/15"
                     >
-                      <p className="text-sm font-medium text-ink">{action.label}</p>
-                      <p className="text-xs text-muted">{action.description}</p>
+                      <p className="text-sm font-medium text-white">{action.label}</p>
+                      <p className="text-xs text-slate-300">{action.description}</p>
                     </button>
                   );
                 })}
               </div>
             ) : (
               <div className="space-y-3">
-                <div className="flex items-start justify-between border-b border-slate-100 pb-3">
+                <div className="flex items-start justify-between border-b border-white/10 pb-3">
                   <div className="min-w-0">
-                    <p className="truncate text-base font-semibold text-ink">{businessName}</p>
-                    {ownerEmail && <p className="truncate text-xs text-muted">{ownerEmail}</p>}
+                    <p className="truncate text-base font-semibold text-white">{businessName}</p>
+                    {ownerEmail && <p className="truncate text-xs text-slate-400">{ownerEmail}</p>}
                   </div>
                   <button
                     type="button"
                     onClick={() => setSheet(null)}
-                    className="rounded px-2 py-1 text-sm text-muted hover:bg-slate-100"
+                    className="rounded-lg px-2.5 py-1 text-sm text-slate-300 hover:bg-white/10"
                   >
                     Close
                   </button>
@@ -131,23 +131,23 @@ export function MobileBottomNav({
                           setSheet(null);
                           navigate(item.to);
                         }}
-                        className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm font-medium text-ink hover:bg-slate-50"
+                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-100 hover:bg-white/10"
                       >
-                        <NavIcon id={item.id} className="h-5 w-5 text-muted" />
+                        <NavIcon id={item.id} className="h-5 w-5 text-blue-300" />
                         <span>{item.label}</span>
                       </button>
                     ))}
                   </nav>
                 )}
 
-                <div className="space-y-1 border-t border-slate-100 pt-2">
+                <div className="space-y-1 border-t border-white/10 pt-2">
                   <button
                     type="button"
                     onClick={() => {
                       setSheet(null);
                       navigate("/status");
                     }}
-                    className="block w-full rounded-md px-3 py-2.5 text-left text-sm text-ink hover:bg-slate-50"
+                    className="block w-full rounded-xl px-3 py-2.5 text-left text-sm text-slate-200 hover:bg-white/10"
                   >
                     System status
                   </button>
@@ -155,7 +155,7 @@ export function MobileBottomNav({
                     type="button"
                     disabled={logout.isPending}
                     onClick={handleLogout}
-                    className="block w-full rounded-md px-3 py-2.5 text-left text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+                    className="block w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium text-rose-300 hover:bg-rose-500/15 disabled:opacity-50"
                   >
                     {logout.isPending ? "Logging out…" : "Log out"}
                   </button>
@@ -168,7 +168,7 @@ export function MobileBottomNav({
 
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-white/12 bg-[#0e1936]/95 text-slate-300 backdrop-blur-xl md:hidden"
       >
         <div className="flex h-16 items-center justify-around px-1">
           {slots.map((slot) => {
@@ -181,8 +181,8 @@ export function MobileBottomNav({
                   aria-expanded={active}
                   onClick={() => setSheet((prev) => (prev === slot.id ? null : slot.id))}
                   className={cn(
-                    "flex min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-md px-2 py-1.5 text-xs font-medium",
-                    active ? "text-brand font-semibold" : "text-muted hover:text-ink",
+                    "flex min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-xs font-medium",
+                    active ? "text-blue-300 font-semibold" : "text-slate-400 hover:text-white",
                   )}
                 >
                   {slot.id === "add" ? (
@@ -202,8 +202,8 @@ export function MobileBottomNav({
                 onClick={() => setSheet(null)}
                 className={({ isActive }) =>
                   cn(
-                    "flex min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-md px-2 py-1.5 text-xs font-medium",
-                    isActive ? "text-brand font-semibold" : "text-muted hover:text-ink",
+                    "flex min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-xs font-medium",
+                    isActive ? "text-blue-300 font-semibold" : "text-slate-400 hover:text-white",
                   )
                 }
               >
