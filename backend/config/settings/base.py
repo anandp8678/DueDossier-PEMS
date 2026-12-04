@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "apps.commerce",
     "apps.receivables",
     "apps.evidence",
+    "apps.communications",
 ]
 
 MIDDLEWARE = [

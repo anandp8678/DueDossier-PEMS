@@ -8,6 +8,7 @@ provider protocols registered at startup rather than direct upward imports.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Literal, Protocol
 from uuid import UUID
 
@@ -29,6 +30,7 @@ class StageCapabilities:
     commerce: bool = False
     receivables: bool = False
     evidence: bool = False
+    communications: bool = False
     cases: bool = False
     reporting: bool = False
 
@@ -132,6 +134,33 @@ class EvidenceTargetInfo:
     path: str
 
 
+@dataclass(frozen=True, slots=True)
+class InvoiceContextInfo:
+    """Read-only invoice facts needed for follow-up linking and courteous reminder drafts."""
+
+    id: UUID
+    customer_id: UUID
+    customer_name: str
+    invoice_number: str
+    invoice_date: date
+    due_date: date
+    total_inr: str
+    balance_inr: str
+    days_late: int
+
+
+@dataclass(frozen=True, slots=True)
+class EvidenceRefInfo:
+    """Read-only evidence metadata needed when attaching files to follow-ups."""
+
+    id: UUID
+    title: str
+    original_filename: str
+    detected_mime: str
+    short_sha256: str
+    is_audio: bool
+
+
 class HomeDataProvider(Protocol):
     """Contract implemented by Stage 3/4 modules to contribute home workspace metrics."""
 
@@ -156,9 +185,27 @@ class EvidenceTargetResolver(Protocol):
     ) -> EvidenceTargetInfo | None: ...
 
 
+class InvoiceContextResolver(Protocol):
+    """Contract implemented by Stage 4 receivables to supply tenant-scoped invoice context."""
+
+    def resolve_invoice_context(
+        self, business_id: UUID, invoice_id: UUID, *, today: date | None = None
+    ) -> InvoiceContextInfo | None: ...
+
+
+class EvidenceRefResolver(Protocol):
+    """Contract implemented by Stage 5 evidence to validate attachments for follow-up logs."""
+
+    def resolve_evidence_ref(
+        self, business_id: UUID, evidence_id: UUID
+    ) -> EvidenceRefInfo | None: ...
+
+
 _home_providers: list[HomeDataProvider] = []
 _search_providers: list[SearchDataProvider] = []
 _evidence_target_resolvers: list[EvidenceTargetResolver] = []
+_invoice_context_resolvers: list[InvoiceContextResolver] = []
+_evidence_ref_resolvers: list[EvidenceRefResolver] = []
 
 
 def register_home_provider(provider: HomeDataProvider) -> None:
@@ -179,6 +226,18 @@ def register_evidence_target_resolver(resolver: EvidenceTargetResolver) -> None:
         _evidence_target_resolvers.append(resolver)
 
 
+def register_invoice_context_resolver(resolver: InvoiceContextResolver) -> None:
+    """Register a Stage 4 resolver for invoice follow-up linking and message drafts."""
+    if resolver not in _invoice_context_resolvers:
+        _invoice_context_resolvers.append(resolver)
+
+
+def register_evidence_ref_resolver(resolver: EvidenceRefResolver) -> None:
+    """Register a Stage 5 resolver for attaching evidence items to follow-up logs."""
+    if resolver not in _evidence_ref_resolvers:
+        _evidence_ref_resolvers.append(resolver)
+
+
 def resolve_registered_evidence_target(
     business_id: UUID, target_type: str, target_id: UUID
 ) -> EvidenceTargetInfo | None:
@@ -189,11 +248,33 @@ def resolve_registered_evidence_target(
     return None
 
 
+def resolve_invoice_context(
+    business_id: UUID, invoice_id: UUID, *, today: date | None = None
+) -> InvoiceContextInfo | None:
+    """Resolve invoice metadata strictly within `business_id`."""
+    for resolver in _invoice_context_resolvers:
+        found = resolver.resolve_invoice_context(business_id, invoice_id, today=today)
+        if found is not None:
+            return found
+    return None
+
+
+def resolve_evidence_ref(business_id: UUID, evidence_id: UUID) -> EvidenceRefInfo | None:
+    """Resolve active evidence metadata strictly within `business_id`."""
+    for resolver in _evidence_ref_resolvers:
+        found = resolver.resolve_evidence_ref(business_id, evidence_id)
+        if found is not None:
+            return found
+    return None
+
+
 def clear_workspace_providers() -> None:
     """Clear registered workspace providers (intended for isolated tests)."""
     _home_providers.clear()
     _search_providers.clear()
     _evidence_target_resolvers.clear()
+    _invoice_context_resolvers.clear()
+    _evidence_ref_resolvers.clear()
 
 
 def get_stage_capabilities() -> StageCapabilities:
@@ -203,6 +284,7 @@ def get_stage_capabilities() -> StageCapabilities:
         commerce=apps.is_installed("apps.commerce"),
         receivables=apps.is_installed("apps.receivables"),
         evidence=apps.is_installed("apps.evidence"),
+        communications=apps.is_installed("apps.communications"),
         cases=apps.is_installed("apps.cases"),
         reporting=apps.is_installed("apps.reporting"),
     )
