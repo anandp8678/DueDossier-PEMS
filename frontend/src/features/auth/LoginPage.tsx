@@ -61,9 +61,12 @@ export function LoginPage() {
           : null;
 
   return (
-    <section className="mx-auto max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-xs">
+    <section className="dd-canvas-frosted mx-auto max-w-md rounded-3xl p-6 shadow-2xl sm:p-8">
       <div className="mb-5 space-y-1">
-        <h2 className="text-xl font-semibold text-ink">Sign in to your business</h2>
+        <p className="text-xs font-semibold uppercase tracking-wider text-brand">
+          Workspace Sign-In
+        </p>
+        <h2 className="text-xl font-bold tracking-tight text-ink">Sign in to your business</h2>
         <p className="text-sm text-muted">
           Access is private to your business account.
         </p>

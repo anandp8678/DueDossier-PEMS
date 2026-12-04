@@ -55,9 +55,12 @@ export function SignupPage() {
         : null;
 
   return (
-    <section className="mx-auto max-w-lg rounded-lg border border-slate-200 bg-white p-6 shadow-xs">
+    <section className="dd-canvas-frosted mx-auto max-w-lg rounded-3xl p-6 shadow-2xl sm:p-8">
       <div className="mb-5 space-y-1">
-        <h2 className="text-xl font-semibold text-ink">Create your business account</h2>
+        <p className="text-xs font-semibold uppercase tracking-wider text-brand">
+          New Workspace
+        </p>
+        <h2 className="text-xl font-bold tracking-tight text-ink">Create your business account</h2>
         <p className="text-sm text-muted">
           Sets up your owner login and private business workspace together.
         </p>
@@ -124,7 +127,7 @@ export function SignupPage() {
           </Field>
         </div>
 
-        <div className="space-y-4 border-t border-slate-100 pt-4">
+        <div className="space-y-4 border-t border-slate-200/70 pt-4">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
             Business Details
           </h3>
@@ -203,7 +206,7 @@ export function SignupPage() {
         </Button>
       </form>
 
-      <p className="mt-5 border-t border-slate-100 pt-4 text-center text-sm text-muted">
+      <p className="mt-5 border-t border-slate-200/70 pt-4 text-center text-sm text-muted">
         Already registered?{" "}
         <Link to="/login" className="font-medium text-brand hover:underline">
           Log in

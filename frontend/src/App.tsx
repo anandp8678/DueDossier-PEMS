@@ -22,8 +22,10 @@ function HomeRedirect() {
   const auth = useAuthSession();
   if (auth.isPending) {
     return (
-      <div className="mx-auto max-w-4xl p-6">
-        <p className="text-sm text-muted">Loading…</p>
+      <div className="dd-ambient-bg flex min-h-screen items-center justify-center p-6">
+        <div className="dd-glass-dark rounded-2xl px-5 py-3 text-sm text-slate-200">
+          Loading…
+        </div>
       </div>
     );
   }
@@ -32,29 +34,55 @@ function HomeRedirect() {
 
 function PublicLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto max-w-4xl p-6">
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
-        <div>
-          <Link to="/" className="text-2xl font-bold text-brand">
-            DueDossier
-          </Link>
-          <p className="text-sm text-muted">Delayed-payment records and evidence workspace</p>
-        </div>
+    <div className="dd-ambient-bg min-h-screen px-4 py-6 text-ink sm:px-6 sm:py-10">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+        <header className="dd-glass-dark flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-3.5 text-white">
+          <div className="flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] text-white shadow-[0_6px_18px_rgba(47,107,255,0.45)]"
+            >
+              <svg viewBox="0 0 24 24" fill="none" className="h-4.5 w-4.5" stroke="currentColor" strokeWidth={2}>
+                <path d="M7 4h8l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" />
+                <path d="M14 4v4h4" />
+                <path d="M9.5 13h5" />
+                <path d="M9.5 16.5h3.5" />
+              </svg>
+            </span>
+            <div>
+              <Link to="/" className="text-xl font-bold tracking-tight text-white hover:text-blue-200">
+                DueDossier
+              </Link>
+              <p className="text-xs text-slate-300">
+                Delayed-payment records and evidence workspace
+              </p>
+            </div>
+          </div>
 
-        <nav aria-label="Public navigation" className="flex flex-wrap items-center gap-4 text-sm">
-          <Link to="/login" className="font-medium text-brand hover:underline">
-            Log in
-          </Link>
-          <Link to="/signup" className="font-medium text-brand hover:underline">
-            Sign up
-          </Link>
-          <Link to="/status" className="text-muted hover:text-ink">
-            Status
-          </Link>
-        </nav>
-      </header>
+          <nav aria-label="Public navigation" className="flex flex-wrap items-center gap-2 text-sm">
+            <Link
+              to="/login"
+              className="rounded-full px-3.5 py-1.5 font-medium text-slate-200 transition hover:bg-white/10 hover:text-white"
+            >
+              Log in
+            </Link>
+            <Link
+              to="/signup"
+              className="rounded-full bg-gradient-to-r from-[#2962ff] to-[#4b83ff] px-3.5 py-1.5 font-medium text-white shadow-[0_4px_12px_rgba(41,98,255,0.4)] transition hover:brightness-110"
+            >
+              Sign up
+            </Link>
+            <Link
+              to="/status"
+              className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-slate-300 transition hover:bg-white/12 hover:text-white"
+            >
+              Status
+            </Link>
+          </nav>
+        </header>
 
-      <main>{children}</main>
+        <main>{children}</main>
+      </div>
     </div>
   );
 }
