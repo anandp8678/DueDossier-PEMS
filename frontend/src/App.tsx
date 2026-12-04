@@ -34,8 +34,8 @@ function HomeRedirect() {
 
 function PublicLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="dd-ambient-bg min-h-screen px-4 py-6 text-ink sm:px-6 sm:py-10">
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+    <div className="dd-ambient-bg min-h-screen px-3 py-5 text-ink sm:px-6 sm:py-8">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
         <header className="dd-glass-dark flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-3.5 text-white">
           <div className="flex items-center gap-3">
             <span

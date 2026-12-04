@@ -64,7 +64,7 @@ export function SidebarNav({
   return (
     <aside
       aria-label="Primary sidebar"
-      className="dd-glass-dark hidden rounded-3xl text-slate-200 md:sticky md:top-5 md:flex md:h-[calc(100vh-2.5rem)] md:w-64 md:shrink-0 md:flex-col"
+      className="dd-glass-dark hidden rounded-3xl text-slate-200 md:sticky md:top-3 md:flex md:h-[calc(100vh-1.5rem)] md:w-60 md:shrink-0 md:flex-col lg:top-4 lg:h-[calc(100vh-2rem)] xl:w-64"
     >
       <div className="flex items-center gap-3 border-b border-white/10 px-4 py-4">
         <Link to="/home" className="flex min-w-0 items-center gap-3 group">

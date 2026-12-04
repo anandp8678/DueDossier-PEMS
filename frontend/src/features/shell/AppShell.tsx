@@ -29,8 +29,8 @@ export function AppShell({ children }: { children?: ReactNode }) {
   };
 
   return (
-    <div className="dd-ambient-bg min-h-screen p-2.5 text-ink sm:p-4 lg:p-5">
-      <div className="mx-auto flex w-full max-w-[1440px] items-start gap-4 lg:gap-5">
+    <div className="dd-ambient-bg min-h-screen p-2 text-ink sm:p-3 lg:p-4">
+      <div className="flex w-full items-start gap-3 lg:gap-4">
         <SidebarNav
           capabilities={capabilities}
           businessName={businessName}
@@ -39,7 +39,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
           badges={navBadges}
         />
 
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-3 lg:gap-4">
           <TopBar
             capabilities={capabilities}
             businessName={businessName}
@@ -47,7 +47,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
             dueFollowUpsCount={dueFollowUpsCount}
           />
 
-          <main className="dd-canvas-frosted min-h-[calc(100vh-7.5rem)] w-full rounded-3xl p-4 pb-24 text-ink sm:p-6 lg:p-7 md:pb-8">
+          <main className="dd-canvas-frosted min-h-[calc(100vh-5.75rem)] w-full rounded-3xl p-4 pb-24 text-ink sm:p-5 lg:min-h-[calc(100vh-6.25rem)] lg:p-6 md:pb-6">
             {children ?? <Outlet />}
           </main>
         </div>

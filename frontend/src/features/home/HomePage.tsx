@@ -200,7 +200,7 @@ function Stage3Overview({
   stage3: Stage3Summary;
 }) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1.5">
           <StatusEyebrow text="Workspace active" />
@@ -570,7 +570,7 @@ function Stage4Dashboard({
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1.5">
           <StatusEyebrow text="Workspace active" />
@@ -636,7 +636,7 @@ function Stage4Dashboard({
             <Link
               key={tile.title}
               to={tile.to}
-              className="group flex items-center gap-3 rounded-2xl border border-white/80 bg-white/80 px-4 py-3 shadow-xs backdrop-blur-sm transition hover:-translate-y-0.5 hover:bg-white hover:shadow-md"
+              className="group flex items-center gap-3 rounded-2xl border border-white/80 bg-white/80 px-3.5 py-2.5 shadow-xs backdrop-blur-sm transition hover:-translate-y-0.5 hover:bg-white hover:shadow-md"
             >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-brand transition group-hover:bg-brand group-hover:text-white">
                 {tile.icon}

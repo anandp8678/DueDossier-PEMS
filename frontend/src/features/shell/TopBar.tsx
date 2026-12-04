@@ -82,7 +82,7 @@ export function TopBar({
   }
 
   return (
-    <header className="dd-glass-dark sticky top-3 z-20 flex shrink-0 items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-white sm:px-4">
+    <header className="dd-glass-dark sticky top-2 z-20 flex shrink-0 items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-white sm:top-3 sm:px-4 lg:top-4">
       <div className="flex items-center gap-2.5 md:hidden">
         <Link
           to="/home"
@@ -98,7 +98,7 @@ export function TopBar({
         </Link>
       </div>
 
-      <div ref={searchRef} className="relative flex-1 max-w-lg">
+      <div ref={searchRef} className="relative flex-1 max-w-2xl">
         <label htmlFor="workspace-search" className="sr-only">
           Search customers, invoices, or settings
         </label>
