@@ -21,13 +21,15 @@ def test_migration_graph_has_single_clean_leaves():
     assert loader.graph.leaf_nodes("parties") == [("parties", "0001_initial")]
     assert loader.graph.leaf_nodes("commerce") == [("commerce", "0001_initial")]
     assert loader.graph.leaf_nodes("evidence") == [("evidence", "0001_initial")]
+    assert loader.graph.leaf_nodes("communications") == [("communications", "0001_initial")]
     assert loader.graph.leaf_nodes("receivables") == [("receivables", "0002_payments")]
 
 
 @pytest.mark.django_db(transaction=True)
 def test_stage1_to_stage2_migration_upgrade_path():
-    # Roll back Stage 5/4/3/2 apps while keeping Stage 1 (auth, contenttypes, sessions).
+    # Roll back Stage 6/5/4/3/2 apps while keeping Stage 1 (auth, contenttypes, sessions).
     call_command("migrate", "receivables", "zero", verbosity=0)
+    call_command("migrate", "communications", "zero", verbosity=0)
     call_command("migrate", "evidence", "zero", verbosity=0)
     call_command("migrate", "commerce", "zero", verbosity=0)
     call_command("migrate", "parties", "zero", verbosity=0)

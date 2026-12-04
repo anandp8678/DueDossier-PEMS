@@ -16,6 +16,8 @@ def _reset_workspace_providers():
     saved_home = list(workspace._home_providers)
     saved_search = list(workspace._search_providers)
     saved_resolvers = list(workspace._evidence_target_resolvers)
+    saved_inv_resolvers = list(workspace._invoice_context_resolvers)
+    saved_ev_resolvers = list(workspace._evidence_ref_resolvers)
     workspace.clear_workspace_providers()
     yield
     workspace.clear_workspace_providers()
@@ -25,6 +27,10 @@ def _reset_workspace_providers():
         workspace.register_search_provider(p)
     for r in saved_resolvers:
         workspace.register_evidence_target_resolver(r)
+    for r in saved_inv_resolvers:
+        workspace.register_invoice_context_resolver(r)
+    for r in saved_ev_resolvers:
+        workspace.register_evidence_ref_resolver(r)
 
 
 def test_stage_capabilities_reflect_installed_apps():
@@ -34,6 +40,7 @@ def test_stage_capabilities_reflect_installed_apps():
         commerce=True,
         receivables=True,
         evidence=True,
+        communications=True,
         cases=False,
         reporting=False,
     )
