@@ -3,6 +3,8 @@ import {
   formatDateIn,
   formatDateTimeIn,
   istDatetimeInputToUtcIso,
+  istGreeting,
+  istHeroDateBanner,
   nowIstDatetimeInput,
 } from "./dates";
 
@@ -25,5 +27,12 @@ describe("formatDateIn", () => {
     const sample = new Date("2026-12-04T08:05:00Z");
     expect(nowIstDatetimeInput(sample)).toBe("2026-12-04T13:35");
     expect(istDatetimeInputToUtcIso("2026-12-04T13:35")).toBe("2026-12-04T08:05:00.000Z");
+  });
+
+  it("formats IST hero date banner and time-of-day greetings", () => {
+    expect(istHeroDateBanner(new Date("2026-12-04T09:00:00Z"))).toBe("FRIDAY, DECEMBER 4");
+    expect(istGreeting(new Date("2026-12-04T03:30:00Z"))).toBe("Good morning");
+    expect(istGreeting(new Date("2026-12-04T09:00:00Z"))).toBe("Good afternoon");
+    expect(istGreeting(new Date("2026-12-04T14:00:00Z"))).toBe("Good evening");
   });
 });

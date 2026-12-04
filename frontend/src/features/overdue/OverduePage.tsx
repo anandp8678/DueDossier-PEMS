@@ -126,7 +126,7 @@ export function OverduePage() {
             <Alert variant="error">Could not load overdue invoices. Try refreshing.</Alert>
           )}
           {overdue.data && overdue.data.items.length === 0 && (
-            <p className="rounded-md border border-dashed border-slate-200 bg-surface px-4 py-8 text-center text-sm text-muted">
+            <p className="rounded-2xl border border-dashed border-slate-300/80 bg-white/55 px-4 py-8 text-center text-sm text-muted">
               Nothing overdue here. Every invoice is paid or not yet due.
             </p>
           )}
@@ -144,7 +144,7 @@ export function OverduePage() {
                 </thead>
                 <tbody>
                   {overdue.data.items.map((inv) => (
-                    <tr key={inv.id} className="border-t border-slate-100">
+                    <tr key={inv.id} className="border-t border-slate-200/60 transition-colors hover:bg-blue-50/40">
                       <td className="py-2.5">
                         <Link to={`/customers/${inv.customer_id}`} className="text-ink hover:underline">
                           {inv.customer_name}

@@ -197,11 +197,14 @@ export function InvoiceDetailPage() {
               View customer
             </Link>
           </div>
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-6">
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-6">
             {amounts.map((a) => (
-              <div key={a.label}>
+              <div
+                key={a.label}
+                className="rounded-xl border border-slate-200/70 bg-[#f6f8fd] px-3 py-2"
+              >
                 <dt className="text-xs text-muted">{a.label}</dt>
-                <dd className="font-semibold tabular-nums text-ink">{formatInr(a.value)}</dd>
+                <dd className="mt-0.5 font-semibold tabular-nums text-ink">{formatInr(a.value)}</dd>
               </div>
             ))}
           </dl>

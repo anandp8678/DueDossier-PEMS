@@ -34,8 +34,8 @@ export function SettingsPage() {
                     key={lang.code}
                     className={
                       lang.available
-                        ? "flex items-center justify-between gap-2 rounded-md border border-brand/40 bg-brand/5 px-3.5 py-3 text-sm"
-                        : "flex items-center justify-between gap-2 rounded-md border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm opacity-75"
+                        ? "flex items-center justify-between gap-2 rounded-xl border border-brand/40 bg-blue-50/70 px-3.5 py-3 text-sm shadow-xs"
+                        : "flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white/55 px-3.5 py-3 text-sm opacity-75"
                     }
                   >
                     <span className="flex items-center gap-2 font-medium text-ink">

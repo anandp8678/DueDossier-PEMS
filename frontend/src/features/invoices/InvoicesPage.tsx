@@ -137,7 +137,7 @@ export function InvoicesPage() {
           {invoices.isPending && <p className="text-sm text-muted">Loading invoices…</p>}
           {invoices.isError && <Alert variant="error">Could not load invoices. Try refreshing.</Alert>}
           {invoices.data && invoices.data.items.length === 0 && (
-            <div className="rounded-md border border-dashed border-slate-200 bg-surface px-4 py-8 text-center">
+            <div className="rounded-2xl border border-dashed border-slate-300/80 bg-white/55 px-4 py-8 text-center">
               <p className="text-base font-medium text-ink">No matching invoices.</p>
               <p className="mt-1 text-sm text-muted">
                 Record an invoice against a sale to start tracking what is owed.
@@ -146,12 +146,12 @@ export function InvoicesPage() {
           )}
           {invoices.data && invoices.data.items.length > 0 && (
             <>
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-slate-200/60">
                 {invoices.data.items.map((inv) => (
                   <InvoiceRow key={inv.id} invoice={inv} />
                 ))}
               </ul>
-              <p className="border-t border-slate-100 pt-3 text-sm text-muted">
+              <p className="border-t border-slate-200/60 pt-3 text-sm text-muted">
                 {invoices.data.total} invoices · {formatInr(invoices.data.total_balance_inr)} still
                 owed on these
               </p>

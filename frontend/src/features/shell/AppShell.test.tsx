@@ -99,8 +99,17 @@ describe("AppShell", () => {
     const sidebar = await screen.findByLabelText("Primary sidebar");
     expect(within(sidebar).getByText("Home")).toBeInTheDocument();
     expect(within(sidebar).getByText("Settings")).toBeInTheDocument();
+    expect(within(sidebar).getByText("Overview")).toBeInTheDocument();
+    expect(within(sidebar).getByText("System")).toBeInTheDocument();
+    expect(await within(sidebar).findByText("0 of 3 steps")).toBeInTheDocument();
     expect(within(sidebar).queryByText("Customers")).not.toBeInTheDocument();
     expect(within(sidebar).queryByText("Invoices")).not.toBeInTheDocument();
+
+    // Keyboard shortcut Cmd/Ctrl+K focuses the global search field
+    const searchInputForShortcut = screen.getByPlaceholderText("Search customers, invoices…");
+    expect(document.activeElement).not.toBe(searchInputForShortcut);
+    fireEvent.keyDown(document, { key: "k", ctrlKey: true });
+    expect(document.activeElement).toBe(searchInputForShortcut);
 
     // Open quick add menu in the top bar
     const topBar = screen.getByRole("banner");

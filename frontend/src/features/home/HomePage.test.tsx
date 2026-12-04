@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HomePage } from "./HomePage";
@@ -212,6 +212,15 @@ describe("HomePage", () => {
     expect(screen.getByRole("link", { name: "Record payment" })).toHaveAttribute(
       "href",
       "/payments?new=1",
+    );
+    expect(screen.getByText("Log payment")).toBeInTheDocument();
+    expect(screen.getByText("Collection queue")).toBeInTheDocument();
+
+    // Toggling Breakdown still keeps clickable ageing links accessible
+    fireEvent.click(screen.getByRole("button", { name: "Breakdown" }));
+    expect(screen.getByTitle("1–30 days: ₹75,000.00 on 1 invoice")).toHaveAttribute(
+      "href",
+      "/overdue?bucket=1_30",
     );
   });
 });

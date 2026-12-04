@@ -80,7 +80,7 @@ export function CustomersPage() {
           )}
 
           {customersQuery.data && customersQuery.data.items.length === 0 && (
-            <div className="rounded-md border border-dashed border-slate-200 bg-surface px-4 py-8 text-center">
+            <div className="rounded-2xl border border-dashed border-slate-300/80 bg-white/55 px-4 py-8 text-center">
               <p className="text-base font-medium text-ink">
                 {filterText.trim()
                   ? "No customers match that search."
@@ -103,12 +103,12 @@ export function CustomersPage() {
           )}
 
           {customersQuery.data && customersQuery.data.items.length > 0 && (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-slate-200/60">
               {customersQuery.data.items.map((c) => (
                 <li key={c.id}>
                   <Link
                     to={`/customers/${c.id}`}
-                    className="flex items-center justify-between gap-4 py-3.5 hover:bg-slate-50 rounded-md px-2 -mx-2 transition-colors"
+                    className="-mx-2 flex items-center justify-between gap-4 rounded-xl px-3 py-3.5 transition-colors hover:bg-blue-50/50"
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
