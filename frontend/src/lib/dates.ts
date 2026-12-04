@@ -82,3 +82,30 @@ export function isFutureIstDatetimeInput(value: string, skewMs = 120_000): boole
   if (!iso) return false;
   return new Date(iso).getTime() > Date.now() + skewMs;
 }
+
+/** Uppercase India-time weekday/date banner like "FRIDAY, DECEMBER 4". */
+export function istHeroDateBanner(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  })
+    .format(now)
+    .toUpperCase();
+}
+
+/** Time-of-day greeting in Asia/Kolkata. */
+export function istGreeting(now: Date = new Date()): string {
+  const hourPart = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    hourCycle: "h23",
+  })
+    .formatToParts(now)
+    .find((p) => p.type === "hour")?.value;
+  const hour = Number(hourPart ?? "12");
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
