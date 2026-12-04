@@ -30,14 +30,14 @@ export function Modal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#09132b]/55 p-4 backdrop-blur-xs">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}
-        className={`max-h-[92vh] w-full ${wide ? "max-w-3xl" : "max-w-xl"} overflow-y-auto rounded-lg border border-slate-200 bg-white p-6 shadow-xl`}
+        className={`max-h-[92vh] w-full ${wide ? "max-w-3xl" : "max-w-xl"} overflow-y-auto rounded-2xl border border-white/80 bg-white/95 p-6 shadow-2xl backdrop-blur-xl`}
       >
-        <div className="mb-4 flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div className="mb-4 flex items-start justify-between gap-3 border-b border-slate-200/70 pb-3">
           <div>
             <h2 id={headingId} className="text-lg font-semibold text-ink">
               {title}
@@ -47,7 +47,7 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded px-2 py-1 text-sm text-muted hover:bg-slate-100"
+            className="rounded-lg px-2.5 py-1 text-sm text-muted hover:bg-slate-100"
           >
             Close
           </button>

@@ -15,7 +15,11 @@ export function Field({ id, label, hint, error, required, children }: FieldProps
     <div className="space-y-1.5">
       <label htmlFor={id} className="block text-sm font-medium text-ink">
         {label}
-        {required && <span className="ml-1 text-red-600" aria-hidden="true">*</span>}
+        {required && (
+          <span className="ml-1 text-red-600" aria-hidden="true">
+            *
+          </span>
+        )}
       </label>
       {children}
       {hint && !error && (
@@ -45,9 +49,9 @@ export function TextInput({
       aria-invalid={hasError || undefined}
       aria-describedby={describedBy}
       className={cn(
-        "w-full rounded-md border bg-white px-3 py-2 text-sm text-ink shadow-xs transition",
-        "focus:border-brand focus:outline-2 focus:outline-offset-0 focus:outline-brand/30",
-        hasError ? "border-red-500" : "border-slate-300",
+        "w-full rounded-xl border bg-white/95 px-3.5 py-2 text-sm text-ink shadow-xs transition",
+        "focus:border-brand focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-brand/25",
+        hasError ? "border-red-500" : "border-slate-200/90",
         className,
       )}
       {...props}
@@ -68,9 +72,9 @@ export function SelectInput({
       aria-invalid={hasError || undefined}
       aria-describedby={describedBy}
       className={cn(
-        "w-full rounded-md border bg-white px-3 py-2 text-sm text-ink shadow-xs transition",
-        "focus:border-brand focus:outline-2 focus:outline-offset-0 focus:outline-brand/30",
-        hasError ? "border-red-500" : "border-slate-300",
+        "w-full rounded-xl border bg-white/95 px-3.5 py-2 text-sm text-ink shadow-xs transition",
+        "focus:border-brand focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-brand/25",
+        hasError ? "border-red-500" : "border-slate-200/90",
         className,
       )}
       {...props}
