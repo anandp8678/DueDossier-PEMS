@@ -8,12 +8,14 @@ Now includes the **multi-tenant business & authentication foundation**, **respon
 
 **Stage 4 Receivables (`/invoices`, `/payments`, `/overdue`, Home dashboard)**: record invoices made elsewhere (Tally, Vyapar, Excel) with line items whose totals and tax are calculated, never typed; header corrections and credit notes logged in the diary; payments by bank transfer, UPI, cheque or cash applied to one or many invoices, with any surplus kept as customer credit; wrong payments cancelled by reversals, never edited or deleted (PostgreSQL trigger); live balances and paid / part paid / not yet due / overdue status from India-time dates; an overdue list (most days late first); and a dashboard with total owed, overdue, due this week, received in the last 30 days, ageing buckets and top debtors.
 
-**Stage 5 Evidence Vault (`/evidence`, embedded on Invoices, Customers & Payments)**: private CAS storage (`PRIVATE_STORAGE_ROOT`) with real-content inspection up to 25 MB (PDF, images, Office, EML, CSV/TXT), SHA-256 fingerprinting and on-demand verification, multi-target linking across invoices/payments/transactions/customers, inline image/PDF preview and safe attachment downloads, derived cropped/rotated versions leaving originals untouched, full chain-of-custody entries in the Action Diary, and hard-confirmed soft removal. See [`docs/STAGE5_EVIDENCE_AND_BACKUP.md`](docs/STAGE5_EVIDENCE_AND_BACKUP.md) for backup & restore steps covering both PostgreSQL and private files.
+**Stage 5 Evidence Vault (`/evidence`, embedded on Invoices, Customers & Payments)**: private CAS storage (`PRIVATE_STORAGE_ROOT`) with real-content inspection up to 25 MB (PDF, images, audio recordings, Office, EML, CSV/TXT), SHA-256 fingerprinting and on-demand verification, multi-target linking across invoices/payments/transactions/customers, inline image/PDF preview and safe attachment downloads, derived cropped/rotated versions leaving originals untouched, full chain-of-custody entries in the Action Diary, and hard-confirmed soft removal. See [`docs/STAGE5_EVIDENCE_AND_BACKUP.md`](docs/STAGE5_EVIDENCE_AND_BACKUP.md) for backup & restore steps covering both PostgreSQL and private files.
+
+**Stage 6 Follow-ups & Reminders (`/follow-ups`, Home due-today panel, embedded on Customers & Invoices)**: recording-only communication log (phone call, WhatsApp, SMS, email, visit, letter) with contact link, India-time happened-vs-entered guard preventing future timeline errors, immutable originals with visible amendments, follow-up reminders (`overdue`, `due_today`, `due_tomorrow` in IST) with prompt-to-log on completion, factual copy-only message helper wordings, personal-data view audit logging, and audio call-recording consent reminders. See [`docs/STAGE6_COMMUNICATIONS.md`](docs/STAGE6_COMMUNICATIONS.md).
 
 ## Layout
 | Path | What |
 |---|---|
-| `backend/` | Django 5.2 + Django Ninja API (`apps/core`, `apps/businesses`, `apps/accounts`, `apps/parties`, `apps/commerce`, `apps/receivables`, `apps/evidence`) |
+| `backend/` | Django 5.2 + Django Ninja API (`apps/core`, `apps/businesses`, `apps/accounts`, `apps/parties`, `apps/commerce`, `apps/receivables`, `apps/evidence`, `apps/communications`) |
 | `frontend/` | React + TypeScript + Vite + Tailwind SPA (built, then served by Django) |
 | `deploy/` | Caddyfile (TLS reverse proxy) |
 | `docs/` | OpenAPI export, ADRs |
