@@ -169,6 +169,9 @@ export function CommunicationSection({
   const [outcomeFilter, setOutcomeFilter] = useState("");
   const [logOpen, setLogOpen] = useState(false);
   const [logInitialSummary, setLogInitialSummary] = useState("");
+  const [logPreselectInvoiceIds, setLogPreselectInvoiceIds] = useState<string[]>(
+    invoiceId ? [invoiceId] : [],
+  );
   const [reminderOpen, setReminderOpen] = useState(false);
   const [helperInvoiceId, setHelperInvoiceId] = useState<string | null>(null);
   const [amending, setAmending] = useState<CommunicationEntry | null>(null);
@@ -219,6 +222,7 @@ export function CommunicationSection({
               type="button"
               onClick={() => {
                 setLogInitialSummary("");
+                setLogPreselectInvoiceIds(invoiceId ? [invoiceId] : []);
                 setLogOpen(true);
               }}
             >
@@ -240,6 +244,13 @@ export function CommunicationSection({
                 variant="secondary"
                 onClick={() => {
                   setLogInitialSummary(`Follow-up (${completedPrompt.note}): `);
+                  setLogPreselectInvoiceIds(
+                    completedPrompt.invoice_id
+                      ? [completedPrompt.invoice_id]
+                      : invoiceId
+                        ? [invoiceId]
+                        : [],
+                  );
                   setCompletedPrompt(null);
                   setLogOpen(true);
                 }}
@@ -359,7 +370,7 @@ export function CommunicationSection({
         onClose={() => setLogOpen(false)}
         customerId={customerId}
         customerName={customerName}
-        preselectInvoiceIds={invoiceId ? [invoiceId] : []}
+        preselectInvoiceIds={logPreselectInvoiceIds}
         defaultSummary={logInitialSummary}
       />
       <ReminderFormModal
@@ -375,6 +386,7 @@ export function CommunicationSection({
           invoiceId={helperInvoiceId}
           onLogSent={(draft) => {
             setLogInitialSummary(`Sent follow-up reminder (${draft.label})`);
+            setLogPreselectInvoiceIds([helperInvoiceId]);
             setLogOpen(true);
           }}
         />

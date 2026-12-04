@@ -2,6 +2,7 @@ import { type DragEvent, type FormEvent, useId, useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, SelectInput, TextInput } from "@/components/ui/input";
+import { RECORDING_CONSENT_NOTICE } from "@/features/communications/api";
 import { mutationErrors } from "@/features/receivables/shared";
 import { todayIstIsoDate } from "@/lib/dates";
 import {
@@ -50,12 +51,19 @@ export function EvidenceUploadPanel({
   const [derivationNote, setDerivationNote] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
   const [successInfo, setSuccessInfo] = useState<string | null>(null);
+  const [uploadedAudio, setUploadedAudio] = useState(false);
+
+  const selectedIsAudio =
+    selectedFile !== null &&
+    (selectedFile.type.startsWith("audio/") ||
+      /\.(mp3|m4a|wav|ogg|amr)$/i.test(selectedFile.name));
 
   const errors = mutationErrors(upload.error, localError, "Could not upload evidence file.");
 
   function pickFile(file: File | null) {
     setLocalError(null);
     setSuccessInfo(null);
+    setUploadedAudio(false);
     if (!file) {
       setSelectedFile(null);
       return;
@@ -110,6 +118,7 @@ export function EvidenceUploadPanel({
       if (!derivedFrom) setTitle("");
       if (fileInputRef.current) fileInputRef.current.value = "";
       if (cameraInputRef.current) cameraInputRef.current.value = "";
+      setUploadedAudio(Boolean(created.is_audio));
       setSuccessInfo(
         created.reused_blob
           ? `Saved "${created.title}" (${created.short_sha256}). Identical bytes already existed in private storage and were reused.`
@@ -136,6 +145,9 @@ export function EvidenceUploadPanel({
       )}
       {errors.general && <Alert variant="error">{errors.general}</Alert>}
       {successInfo && <Alert variant="success">{successInfo}</Alert>}
+      {(selectedIsAudio || uploadedAudio) && (
+        <Alert variant="warning">{RECORDING_CONSENT_NOTICE}</Alert>
+      )}
 
       <div
         onDragEnter={(e) => {
@@ -173,8 +185,8 @@ export function EvidenceUploadPanel({
           Drag and drop a file here, or choose an option below
         </p>
         <p className="mt-1 text-xs text-muted">
-          PDF, photos/screenshots (PNG, JPG, WEBP), Office files (DOCX, XLSX, ODT), EML, or CSV. Max
-          25 MB.
+          PDF, photos/screenshots (PNG, JPG, WEBP), audio recordings (MP3, M4A, WAV, OGG, AMR),
+          Office files (DOCX, XLSX, ODT), EML, or CSV. Max 25 MB.
         </p>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5">
           <Button

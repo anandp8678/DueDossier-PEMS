@@ -1,9 +1,14 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { CheckCircleIcon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
+import type { FollowUpReminder } from "@/features/communications/api";
+import { reminderBucketBadge } from "@/features/communications/CommunicationSection";
+import { LogCommunicationModal } from "@/features/communications/LogCommunicationModal";
+import { useCompleteReminder, useReminders } from "@/features/communications/useCommunications";
 import type {
   BusinessHomeData,
   DashboardSummary,
@@ -258,6 +263,126 @@ function Stage3Overview({
   );
 }
 
+function FollowUpsDuePanel() {
+  const reminders = useReminders({ status: "open" });
+  const complete = useCompleteReminder();
+  const [promptRem, setPromptRem] = useState<FollowUpReminder | null>(null);
+  const [logRem, setLogRem] = useState<FollowUpReminder | null>(null);
+
+  const dueRows = (reminders.data?.items ?? []).filter(
+    (r) => r.bucket === "overdue" || r.bucket === "due_today",
+  );
+
+  async function handleDone(rem: FollowUpReminder) {
+    await complete.mutateAsync({ reminderId: rem.id });
+    setPromptRem(rem);
+  }
+
+  return (
+    <Card>
+      <CardHeader
+        title="Follow-ups due today"
+        subtitle={
+          reminders.data
+            ? `${reminders.data.overdue_count} overdue · ${reminders.data.due_today_count} due today · ${reminders.data.due_tomorrow_count} due tomorrow`
+            : "Reminders scheduled for today or overdue in India time"
+        }
+        meta={
+          <Link to="/follow-ups" className="font-medium text-brand hover:underline">
+            See all follow-ups
+          </Link>
+        }
+      />
+      <CardBody className="space-y-3">
+        {promptRem && (
+          <Alert variant="success">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span>
+                Marked reminder for <strong>{promptRem.customer_name}</strong> done. Log the call
+                you just made?
+              </span>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setLogRem(promptRem);
+                  setPromptRem(null);
+                }}
+              >
+                Log follow-up
+              </Button>
+            </div>
+          </Alert>
+        )}
+
+        {reminders.isPending && <p className="text-sm text-muted">Loading follow-ups…</p>}
+        {reminders.isError && <Alert variant="error">Could not load reminders.</Alert>}
+        {reminders.data && dueRows.length === 0 && (
+          <p className="text-sm text-muted">No follow-ups due today or overdue right now.</p>
+        )}
+        {dueRows.length > 0 && (
+          <ul className="divide-y divide-slate-100">
+            {dueRows.map((rem) => {
+              const badge = reminderBucketBadge(rem.bucket);
+              return (
+                <li
+                  key={rem.id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0 text-sm"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-full border px-2 py-0.5 text-xs font-medium ${badge.className}`}
+                      >
+                        {badge.label}
+                      </span>
+                      <Link
+                        to={`/customers/${rem.customer_id}`}
+                        className="font-semibold text-brand hover:underline"
+                      >
+                        {rem.customer_name}
+                      </Link>
+                      {rem.invoice_id && rem.invoice_label && (
+                        <Link
+                          to={`/invoices/${rem.invoice_id}`}
+                          className="text-xs text-brand hover:underline"
+                        >
+                          {rem.invoice_label}
+                        </Link>
+                      )}
+                    </div>
+                    <p className="mt-0.5 text-ink">{rem.note}</p>
+                    <p className="text-xs text-muted">Due {formatDateIn(rem.due_date)}</p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={complete.isPending}
+                    onClick={() => handleDone(rem)}
+                  >
+                    Mark done
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </CardBody>
+
+      {logRem && (
+        <LogCommunicationModal
+          open
+          onClose={() => setLogRem(null)}
+          customerId={logRem.customer_id}
+          customerName={logRem.customer_name}
+          preselectInvoiceIds={logRem.invoice_id ? [logRem.invoice_id] : []}
+          defaultSummary={`Follow-up (${logRem.note}): `}
+        />
+      )}
+    </Card>
+  );
+}
+
 function Stage4Dashboard({
   home,
   dashboard,
@@ -383,6 +508,8 @@ function Stage4Dashboard({
           )}
         </CardBody>
       </Card>
+
+      {home.capabilities.communications && <FollowUpsDuePanel />}
     </div>
   );
 }

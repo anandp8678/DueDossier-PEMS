@@ -22,7 +22,7 @@ export type EvidenceTargetTypeSlug = "customer" | "transaction" | "invoice" | "p
 export const EVIDENCE_MAX_BYTES = 25 * 1024 * 1024; // 25 MiB
 
 export const EVIDENCE_FILE_ACCEPT =
-  ".pdf,image/*,.docx,.xlsx,.pptx,.odt,.ods,.doc,.xls,.ppt,.eml,.csv,.tsv,.txt,.msg";
+  ".pdf,image/*,audio/*,.mp3,.m4a,.wav,.ogg,.amr,.docx,.xlsx,.pptx,.odt,.ods,.doc,.xls,.ppt,.eml,.csv,.tsv,.txt,.msg";
 
 export const EVIDENCE_TYPE_OPTIONS: readonly { value: EvidenceTypeSlug; label: string }[] = [
   { value: "purchase_order", label: "Purchase order" },

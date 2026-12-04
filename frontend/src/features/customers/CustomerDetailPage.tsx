@@ -6,12 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Field, TextInput } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
+import { CommunicationSection } from "@/features/communications/CommunicationSection";
 import { EntityEvidenceSection } from "@/features/evidence/EntityEvidenceSection";
 import {
   type EditableTransactionShape,
   TransactionFormModal,
 } from "@/features/transactions/TransactionFormModal";
 import { CustomerReceivablesSection } from "@/features/invoices/CustomerReceivablesSection";
+import { useInvoices } from "@/features/receivables/useReceivables";
 import { TransactionRowCard } from "@/features/transactions/TransactionListSection";
 import { formatInr } from "@/lib/money";
 import { MSMED_INFORMATIONAL_NOTICE } from "@/lib/msmed";
@@ -29,6 +31,7 @@ export function CustomerDetailPage() {
   const navigate = useNavigate();
 
   const detailQuery = useCustomerDetail(customerId);
+  const customerInvoices = useInvoices(customerId ? { customerId } : {});
   const updateCustomer = useUpdateCustomer(customerId);
   const archive = useArchiveCustomer(customerId);
   const restore = useRestoreCustomer(customerId);
@@ -324,6 +327,16 @@ export function CustomerDetailPage() {
       />
 
       <CustomerReceivablesSection customerId={detail.id} />
+
+      <CommunicationSection
+        targetType="customer"
+        customerId={detail.id}
+        customerName={detail.name}
+        availableInvoices={(customerInvoices.data?.items ?? []).map((inv) => ({
+          id: inv.id,
+          invoice_number: inv.invoice_number,
+        }))}
+      />
 
       <Card>
         <CardHeader

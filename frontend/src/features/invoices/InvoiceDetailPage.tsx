@@ -6,6 +6,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Field, TextInput } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { PageHeader } from "@/components/ui/page-header";
+import { CommunicationSection } from "@/features/communications/CommunicationSection";
 import { EntityEvidenceSection } from "@/features/evidence/EntityEvidenceSection";
 import { PaymentFormModal } from "@/features/payments/PaymentFormModal";
 import type { InvoiceDetail } from "@/features/receivables/api";
@@ -283,6 +284,13 @@ export function InvoiceDetailPage() {
         targetId={inv.id}
         targetLabel={`Invoice ${inv.invoice_number}`}
         showUploadByDefault
+      />
+
+      <CommunicationSection
+        targetType="invoice"
+        customerId={inv.customer_id}
+        customerName={inv.customer_name}
+        invoiceId={inv.id}
       />
 
       <Card>
