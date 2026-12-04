@@ -111,6 +111,7 @@ def _to_home_out(summary: HomeSummary) -> BusinessHomeOut:
             commerce=summary.capabilities.commerce,
             receivables=summary.capabilities.receivables,
             evidence=summary.capabilities.evidence,
+            communications=summary.capabilities.communications,
             cases=summary.capabilities.cases,
             reporting=summary.capabilities.reporting,
         ),

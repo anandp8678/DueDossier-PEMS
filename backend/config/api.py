@@ -10,6 +10,7 @@ from apps.accounts.api import router as auth_router
 from apps.accounts.auth import SessionAuth
 from apps.businesses.api import router as business_router
 from apps.commerce.api import router as transactions_router
+from apps.communications.api import router as communications_router
 from apps.core.api import router as core_router
 from apps.core.domain.errors import DomainError
 from apps.evidence.api import router as evidence_router
@@ -28,6 +29,7 @@ api.add_router("/invoices", invoices_router, auth=SessionAuth())
 api.add_router("/payments", payments_router, auth=SessionAuth())
 api.add_router("/receivables", receivables_router, auth=SessionAuth())
 api.add_router("/evidence", evidence_router, auth=SessionAuth())
+api.add_router("/communications", communications_router, auth=SessionAuth())
 
 
 def _err(

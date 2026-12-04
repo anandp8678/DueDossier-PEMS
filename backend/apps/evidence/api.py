@@ -11,6 +11,8 @@ from apps.core.context import get_actor, get_client_ip
 from apps.core.domain.errors import ValidationFailed
 from apps.core.domain.evidence import (
     EVIDENCE_INTEGRITY_DISCLAIMER,
+    RECORDING_CONSENT_NOTICE,
+    is_audio_mime,
     is_inline_preview_mime,
     short_sha256,
 )
@@ -78,6 +80,7 @@ def _to_item_out(item: EvidenceItem, *, reused_blob: bool = False) -> EvidenceIt
         )
         for d in item.derived_versions.all()
     ]
+    audio = is_audio_mime(item.detected_mime)
     return EvidenceItemOut(
         id=item.id,
         title=item.title,
@@ -92,6 +95,8 @@ def _to_item_out(item: EvidenceItem, *, reused_blob: bool = False) -> EvidenceIt
         updated_at=item.updated_at,
         notes=item.notes,
         can_preview_inline=is_inline_preview_mime(item.detected_mime),
+        is_audio=audio,
+        consent_notice=RECORDING_CONSENT_NOTICE if audio else "",
         derived_from_id=item.derived_from_id,
         derived_from_title=item.derived_from.title if item.derived_from is not None else "",
         derivation_note=item.derivation_note,

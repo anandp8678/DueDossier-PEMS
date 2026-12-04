@@ -30,6 +30,7 @@ class StageCapabilitiesOut(Schema):
     commerce: bool
     receivables: bool
     evidence: bool
+    communications: bool = False
     cases: bool
     reporting: bool
 

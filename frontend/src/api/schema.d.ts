@@ -678,6 +678,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/communications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List follow-up logs for own business */
+        get: operations["apps_communications_api_list_communications_view"];
+        put?: never;
+        /** Log a follow-up communication */
+        post: operations["apps_communications_api_log_communication_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/communications/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List follow-up reminders in IST */
+        get: operations["apps_communications_api_list_reminders_view"];
+        put?: never;
+        /** Create a follow-up reminder */
+        post: operations["apps_communications_api_create_reminder_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/communications/reminders/{reminder_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a follow-up reminder done */
+        post: operations["apps_communications_api_complete_reminder_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/communications/reminders/{reminder_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a follow-up reminder */
+        post: operations["apps_communications_api_cancel_reminder_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/communications/message-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Render courteous copy-only reminder wordings for an invoice */
+        get: operations["apps_communications_api_message_templates_view"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/communications/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** View one communication log and audit the personal-data view */
+        get: operations["apps_communications_api_get_communication_view"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/communications/{entry_id}/amend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Append a visible amendment without overwriting the original log */
+        post: operations["apps_communications_api_amend_communication_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -971,6 +1092,11 @@ export interface components {
             receivables: boolean;
             /** Evidence */
             evidence: boolean;
+            /**
+             * Communications
+             * @default false
+             */
+            communications: boolean;
             /** Cases */
             cases: boolean;
             /** Reporting */
@@ -1883,6 +2009,16 @@ export interface components {
             notes: string;
             /** Can Preview Inline */
             can_preview_inline: boolean;
+            /**
+             * Is Audio
+             * @default false
+             */
+            is_audio: boolean;
+            /**
+             * Consent Notice
+             * @default
+             */
+            consent_notice: string;
             /** Derived From Id */
             derived_from_id: string | null;
             /** Derived From Title */
@@ -2002,6 +2138,326 @@ export interface components {
             reason: string;
             /** Confirm Removed */
             confirm_removed: boolean;
+        };
+        /** CommunicationAmendmentOut */
+        CommunicationAmendmentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reason */
+            reason: string;
+            /** Corrected Channel */
+            corrected_channel: string;
+            /** Corrected Direction */
+            corrected_direction: string;
+            /** Corrected Outcome */
+            corrected_outcome: string;
+            /** Corrected Contact Id */
+            corrected_contact_id: string | null;
+            /** Corrected Contact Name */
+            corrected_contact_name: string;
+            /** Corrected Occurred At */
+            corrected_occurred_at: string | null;
+            /** Corrected Summary */
+            corrected_summary: string;
+            /** Amended By Email */
+            amended_by_email: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+        };
+        /** CommunicationEntryOut */
+        CommunicationEntryOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /** Customer Name */
+            customer_name: string;
+            /** Contact Id */
+            contact_id: string | null;
+            /** Contact Name */
+            contact_name: string;
+            /** Contact Phone */
+            contact_phone: string;
+            /** Contact Role */
+            contact_role: string;
+            /** Channel */
+            channel: string;
+            /** Direction */
+            direction: string;
+            /** Outcome */
+            outcome: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Summary */
+            summary: string;
+            /** Effective Channel */
+            effective_channel: string;
+            /** Effective Direction */
+            effective_direction: string;
+            /** Effective Outcome */
+            effective_outcome: string;
+            /**
+             * Effective Occurred At
+             * Format: date-time
+             */
+            effective_occurred_at: string;
+            /** Effective Summary */
+            effective_summary: string;
+            /** Effective Contact Id */
+            effective_contact_id: string | null;
+            /** Effective Contact Name */
+            effective_contact_name: string;
+            /** Has Amendments */
+            has_amendments: boolean;
+            /** Has Audio Recording */
+            has_audio_recording: boolean;
+            /** Recording Consent Notice */
+            recording_consent_notice: string;
+            /** Created By Email */
+            created_by_email: string;
+            /** Invoice Links */
+            invoice_links: components["schemas"]["CommunicationInvoiceLinkOut"][];
+            /** Evidence Links */
+            evidence_links: components["schemas"]["CommunicationEvidenceLinkOut"][];
+            /** Amendments */
+            amendments: components["schemas"]["CommunicationAmendmentOut"][];
+        };
+        /** CommunicationEvidenceLinkOut */
+        CommunicationEvidenceLinkOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Evidence Id
+             * Format: uuid
+             */
+            evidence_id: string;
+            /** Evidence Title */
+            evidence_title: string;
+            /** Short Sha256 */
+            short_sha256: string;
+            /** Is Audio */
+            is_audio: boolean;
+        };
+        /** CommunicationInvoiceLinkOut */
+        CommunicationInvoiceLinkOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Invoice Id
+             * Format: uuid
+             */
+            invoice_id: string;
+            /** Invoice Number */
+            invoice_number: string;
+        };
+        /** CommunicationListOut */
+        CommunicationListOut: {
+            /** Items */
+            items: components["schemas"]["CommunicationEntryOut"][];
+            /** Total */
+            total: number;
+        };
+        /** CommunicationCreateIn */
+        CommunicationCreateIn: {
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /** Channel */
+            channel: string;
+            /** Direction */
+            direction: string;
+            /** Outcome */
+            outcome: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** Summary */
+            summary: string;
+            /** Contact Id */
+            contact_id?: string | null;
+            /**
+             * Invoice Ids
+             * @default []
+             */
+            invoice_ids: string[];
+            /**
+             * Evidence Ids
+             * @default []
+             */
+            evidence_ids: string[];
+            /** Reminder Id */
+            reminder_id?: string | null;
+        };
+        /** ReminderListOut */
+        ReminderListOut: {
+            /** Items */
+            items: components["schemas"]["ReminderOut"][];
+            /** Total */
+            total: number;
+            /**
+             * Today Ist
+             * Format: date
+             */
+            today_ist: string;
+            /** Overdue Count */
+            overdue_count: number;
+            /** Due Today Count */
+            due_today_count: number;
+            /** Due Tomorrow Count */
+            due_tomorrow_count: number;
+        };
+        /** ReminderOut */
+        ReminderOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /** Customer Name */
+            customer_name: string;
+            /** Invoice Id */
+            invoice_id: string | null;
+            /** Invoice Label */
+            invoice_label: string;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Bucket */
+            bucket: string;
+            /** Note */
+            note: string;
+            /** Status */
+            status: string;
+            /** Completed At */
+            completed_at: string | null;
+            /** Completed By Email */
+            completed_by_email: string;
+            /** Completion Entry Id */
+            completion_entry_id: string | null;
+            /** Created By Email */
+            created_by_email: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+        };
+        /** ReminderCreateIn */
+        ReminderCreateIn: {
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Note */
+            note: string;
+            /** Invoice Id */
+            invoice_id?: string | null;
+        };
+        /** ReminderCompleteIn */
+        ReminderCompleteIn: {
+            /** Completion Entry Id */
+            completion_entry_id?: string | null;
+        };
+        /** MessageDraftOut */
+        MessageDraftOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+            /** Lang */
+            lang: string;
+        };
+        /** MessageTemplatesOut */
+        MessageTemplatesOut: {
+            /**
+             * Invoice Id
+             * Format: uuid
+             */
+            invoice_id: string;
+            /** Invoice Number */
+            invoice_number: string;
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /** Customer Name */
+            customer_name: string;
+            /** Balance Inr */
+            balance_inr: string;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Days Late */
+            days_late: number;
+            /** Drafts */
+            drafts: components["schemas"]["MessageDraftOut"][];
+        };
+        /** CommunicationAmendIn */
+        CommunicationAmendIn: {
+            /** Reason */
+            reason: string;
+            /** Summary */
+            summary?: string | null;
+            /** Outcome */
+            outcome?: string | null;
+            /** Channel */
+            channel?: string | null;
+            /** Direction */
+            direction?: string | null;
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Occurred At */
+            occurred_at?: string | null;
         };
     };
     responses: never;
@@ -3209,6 +3665,225 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EvidenceItemOut"];
+                };
+            };
+        };
+    };
+    apps_communications_api_list_communications_view: {
+        parameters: {
+            query?: {
+                customer_id?: string | null;
+                invoice_id?: string | null;
+                channel?: string;
+                outcome?: string;
+                q?: string;
+                record_view?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunicationListOut"];
+                };
+            };
+        };
+    };
+    apps_communications_api_log_communication_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunicationCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunicationEntryOut"];
+                };
+            };
+        };
+    };
+    apps_communications_api_list_reminders_view: {
+        parameters: {
+            query?: {
+                status?: string;
+                bucket?: string;
+                customer_id?: string | null;
+                invoice_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderListOut"];
+                };
+            };
+        };
+    };
+    apps_communications_api_create_reminder_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReminderCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderOut"];
+                };
+            };
+        };
+    };
+    apps_communications_api_complete_reminder_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reminder_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReminderCompleteIn"] | null;
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderOut"];
+                };
+            };
+        };
+    };
+    apps_communications_api_cancel_reminder_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reminder_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderOut"];
+                };
+            };
+        };
+    };
+    apps_communications_api_message_templates_view: {
+        parameters: {
+            query: {
+                invoice_id: string;
+                lang?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageTemplatesOut"];
+                };
+            };
+        };
+    };
+    apps_communications_api_get_communication_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunicationEntryOut"];
+                };
+            };
+        };
+    };
+    apps_communications_api_amend_communication_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunicationAmendIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunicationEntryOut"];
                 };
             };
         };

@@ -39,6 +39,8 @@ class EvidenceItemOut(Schema):
     updated_at: datetime
     notes: str
     can_preview_inline: bool
+    is_audio: bool = False
+    consent_notice: str = ""
     derived_from_id: UUID | None
     derived_from_title: str
     derivation_note: str
