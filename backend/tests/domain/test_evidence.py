@@ -10,6 +10,7 @@ from apps.core.domain.evidence import (
     EVIDENCE_MAX_BYTES,
     cas_relative_path,
     inspect_evidence_stream,
+    is_audio_mime,
     is_inline_preview_mime,
     short_sha256,
 )
@@ -110,3 +111,20 @@ def test_deterministic_hash():
     second = inspect_evidence_stream(io.BytesIO(data), filename="b.pdf")
     assert first.sha256 == second.sha256
     assert first.cas_relpath == second.cas_relpath
+
+
+def test_accepts_audio_recordings_download_only_and_rejects_script_shebang():
+    mp3 = inspect_evidence_stream(io.BytesIO(b"ID3\x03\x00\x00\x00call"), filename="call.mp3")
+    assert mp3.detected_mime == "audio/mpeg"
+    assert is_audio_mime(mp3.detected_mime) is True
+    assert is_inline_preview_mime(mp3.detected_mime) is False
+
+    amr = inspect_evidence_stream(io.BytesIO(b"#!AMR\nframe-data"), filename="voice.amr")
+    assert amr.detected_mime == "audio/amr"
+    assert is_audio_mime(amr.detected_mime) is True
+
+    wav = inspect_evidence_stream(io.BytesIO(b"RIFF\x24\x00\x00\x00WAVEfmt "), filename="call.wav")
+    assert wav.detected_mime == "audio/wav"
+
+    with pytest.raises(ValidationFailed):
+        inspect_evidence_stream(io.BytesIO(b"#!/bin/bash\nwhoami"), filename="call.amr")

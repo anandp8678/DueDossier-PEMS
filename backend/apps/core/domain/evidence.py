@@ -44,6 +44,11 @@ EVIDENCE_INTEGRITY_DISCLAIMER: Final = (
     "It does not prove the document was genuine when created or sent."
 )
 
+RECORDING_CONSENT_NOTICE: Final = (
+    "DueDossier does not record calls. Call recordings may require the other party's "
+    "consent under applicable law — have this wording and admissibility reviewed by a lawyer."
+)
+
 INLINE_PREVIEW_MIMES: Final[frozenset[str]] = frozenset(
     {
         "application/pdf",
@@ -51,6 +56,16 @@ INLINE_PREVIEW_MIMES: Final[frozenset[str]] = frozenset(
         "image/png",
         "image/webp",
         "image/gif",
+    }
+)
+
+AUDIO_MIMES: Final[frozenset[str]] = frozenset(
+    {
+        "audio/mpeg",
+        "audio/mp4",
+        "audio/wav",
+        "audio/ogg",
+        "audio/amr",
     }
 )
 
@@ -114,6 +129,7 @@ _DISALLOWED_TEXT_PREFIXES: Final[tuple[bytes, ...]] = (
 _HEIC_BRANDS: Final[frozenset[bytes]] = frozenset(
     {b"heic", b"heix", b"mif1", b"msf1", b"hevc", b"hevx"}
 )
+_M4A_BRANDS: Final[frozenset[bytes]] = frozenset({b"M4A ", b"M4B ", b"mp42", b"isom"})
 
 _SAFE_FILENAME_RE: Final = re.compile(r"[^A-Za-z0-9._\-\s()]")
 _SHA256_RE: Final = re.compile(r"^[0-9a-f]{64}$")
@@ -150,6 +166,11 @@ def short_sha256(sha256_hex: str) -> str:
 def is_inline_preview_mime(mime: str) -> bool:
     """Only raster images and PDFs are served for in-browser preview; everything else downloads."""
     return mime in INLINE_PREVIEW_MIMES
+
+
+def is_audio_mime(mime: str) -> bool:
+    """Return True if the verified MIME type represents an uploaded audio recording."""
+    return mime in AUDIO_MIMES
 
 
 def sanitize_filename(filename: str) -> str:
@@ -243,6 +264,10 @@ def _looks_like_clean_text(sample: bytes, ext: str) -> bool:
 def _detect_magic_format(
     head: bytes, stream: BinaryIO, ext: str
 ) -> tuple[str, str]:
+    # Check AMR speech recordings before shell shebang (#!) check.
+    if head.startswith((b"#!AMR\n", b"#!AMR-WB\n")):
+        return "audio/amr", ".amr"
+
     for sig in _ACTIVE_SIGNATURES:
         if head.startswith(sig):
             raise _refuse_file("Executable or script files are not allowed as evidence.")
@@ -271,13 +296,25 @@ def _detect_magic_format(
     if len(head) >= 12 and head[4:8] == b"ftyp" and head[8:12] in _HEIC_BRANDS:
         return "image/heic", ".heic"
 
+    # Safe audio formats for call recordings (download-only, consent warning in UI).
+    if len(head) >= 12 and head[:4] == b"RIFF" and head[8:12] == b"WAVE":
+        return "audio/wav", ".wav"
+    if head.startswith(b"OggS"):
+        return "audio/ogg", ".ogg"
+    if head.startswith(b"ID3") or (
+        ext == ".mp3" and len(head) >= 2 and head[0] == 0xFF and (head[1] & 0xE0) == 0xE0
+    ):
+        return "audio/mpeg", ".mp3"
+    if ext == ".m4a" and len(head) >= 12 and head[4:8] == b"ftyp" and head[8:12] in _M4A_BRANDS:
+        return "audio/mp4", ".m4a"
+
     if head.startswith(b"PK\x03\x04"):
         office = _detect_zip_office(stream)
         if office is not None:
             return office
         raise _refuse_file(
             "Generic archive or ZIP files are not allowed. "
-            "Upload a PDF, image, Office document, or export."
+            "Upload a PDF, image, audio, Office document, or export."
         )
 
     if head.startswith(_OLE2_MAGIC):
@@ -294,7 +331,7 @@ def _detect_magic_format(
 
     raise _refuse_file(
         "File type could not be verified or is not allowed. "
-        "Supported formats: PDF, images, Office files, EML, CSV, and TXT."
+        "Supported formats: PDF, images, audio recordings, Office files, EML, CSV, and TXT."
     )
 
 
