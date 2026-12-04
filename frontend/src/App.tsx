@@ -6,6 +6,7 @@ import { SignupPage } from "@/features/auth/SignupPage";
 import { useAuthSession } from "@/features/auth/useAuth";
 import { CustomerDetailPage } from "@/features/customers/CustomerDetailPage";
 import { CustomersPage } from "@/features/customers/CustomersPage";
+import { FollowUpsPage } from "@/features/communications/FollowUpsPage";
 import { EvidencePage } from "@/features/evidence/EvidencePage";
 import { HomePage } from "@/features/home/HomePage";
 import { InvoiceDetailPage } from "@/features/invoices/InvoiceDetailPage";
@@ -117,6 +118,7 @@ export function App() {
         <Route path="/invoices/:invoiceId" element={<InvoiceDetailPage />} />
         <Route path="/payments" element={<PaymentsPage />} />
         <Route path="/evidence" element={<EvidencePage />} />
+        <Route path="/follow-ups" element={<FollowUpsPage />} />
         <Route path="/overdue" element={<OverduePage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/business" element={<Navigate to="/settings" replace />} />
