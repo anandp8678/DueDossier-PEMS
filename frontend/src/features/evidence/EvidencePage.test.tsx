@@ -35,6 +35,8 @@ function makeItem(overrides: Partial<EvidenceItem> = {}): EvidenceItem {
     updated_at: "2026-12-03T10:00:00Z",
     notes: "Sent by accounts on WhatsApp",
     can_preview_inline: true,
+    is_audio: false,
+    consent_notice: "",
     derived_from_id: null,
     derived_from_title: "",
     derivation_note: "",

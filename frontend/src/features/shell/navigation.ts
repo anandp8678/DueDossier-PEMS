@@ -3,6 +3,7 @@ export type StageKey =
   | "commerce"
   | "receivables"
   | "evidence"
+  | "communications"
   | "cases"
   | "reporting";
 
@@ -11,6 +12,7 @@ export interface StageFlags {
   commerce: boolean;
   receivables: boolean;
   evidence: boolean;
+  communications?: boolean;
   cases: boolean;
   reporting: boolean;
 }
@@ -20,6 +22,7 @@ export const DEFAULT_STAGE_FLAGS: StageFlags = {
   commerce: false,
   receivables: false,
   evidence: false,
+  communications: false,
   cases: false,
   reporting: false,
 };

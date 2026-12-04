@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatDateIn, formatDateTimeIn } from "./dates";
+import {
+  formatDateIn,
+  formatDateTimeIn,
+  istDatetimeInputToUtcIso,
+  nowIstDatetimeInput,
+} from "./dates";
 
 describe("formatDateIn", () => {
   it("converts UTC to Asia/Kolkata DD-MM-YYYY", () => {
@@ -14,5 +19,11 @@ describe("formatDateIn", () => {
   it("formats UTC timestamp to Asia/Kolkata DD-MM-YYYY, HH:mm IST", () => {
     expect(formatDateTimeIn("2026-03-31T20:15:00Z")).toBe("01-04-2026, 01:45 IST");
     expect(formatDateTimeIn("2026-03-31T18:45:00Z")).toBe("01-04-2026, 00:15 IST");
+  });
+
+  it("formats and parses Asia/Kolkata datetime-local inputs cleanly", () => {
+    const sample = new Date("2026-12-04T08:05:00Z");
+    expect(nowIstDatetimeInput(sample)).toBe("2026-12-04T13:35");
+    expect(istDatetimeInputToUtcIso("2026-12-04T13:35")).toBe("2026-12-04T08:05:00.000Z");
   });
 });
